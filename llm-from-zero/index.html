@@ -416,6 +416,27 @@
       border-radius: 50%; transition: all 0.25s ease;
     }
 
+    .m3b-sentence-line { font-size: 1.55rem; font-weight: 800; letter-spacing: 0.02em; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 6px; line-height: 1.8; }
+    .m3b-sent-tok { padding: 1px 8px; border-radius: 9px; animation: m3bTokenIn .55s cubic-bezier(.2,.9,.3,1.3) both; animation-delay: calc(var(--i, 0) * 120ms); }
+    .m3b-sent-p { color: var(--muted); font-weight: 600; }
+    @keyframes m3bTokenIn { from { opacity: 0; transform: translateY(14px) scale(.8); } to { opacity: 1; transform: none; } }
+    .m3b-arrow-down { color: var(--muted); font-size: 12px; text-align: center; letter-spacing: 0.06em; animation: m3bFadeIn .6s ease both; animation-delay: .95s; }
+    @keyframes m3bFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .m3b-chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .m3b-chip { padding: 8px 14px; border-radius: 10px; font-weight: 800; font-size: 15px; border: 1.5px solid; animation: m3bTokenIn .45s cubic-bezier(.2,.9,.3,1.3) both; animation-delay: calc(var(--i, 0) * 110ms + var(--base, 0ms)); }
+    .m3b-numcard { width: 108px; padding: 9px 5px 8px; border-radius: 12px; border: 1.5px solid; background: var(--surface-2); display: flex; flex-direction: column; align-items: center; gap: 1px; animation: m3bFlipIn .55s cubic-bezier(.2,.9,.3,1.3) both; animation-delay: calc(var(--i, 0) * 130ms); }
+    @keyframes m3bFlipIn { 0% { opacity: 0; transform: rotateX(78deg) translateY(10px); } 55% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+    .m3b-drop { animation: m3bDropIn .45s ease both; animation-delay: calc(var(--i, 0) * 75ms + var(--base, 0ms)); }
+    @keyframes m3bDropIn { from { opacity: 0; transform: translateY(-22px); } to { opacity: 1; transform: none; } }
+    .m3b-slide { animation: m3bSlideIn .45s ease both; animation-delay: calc(var(--i, 0) * 75ms + var(--base, 0ms)); }
+    @keyframes m3bSlideIn { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+    .m3b-cellin { animation: m3bCellIn .32s ease both; animation-delay: calc(var(--d, 0) * 26ms); }
+    @keyframes m3bCellIn { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: none; } }
+    .m3b-maskin { animation: m3bMaskIn .35s ease both; animation-delay: calc(var(--d, 0) * 60ms + 120ms); }
+    @keyframes m3bMaskIn { from { opacity: 0; transform: scale(1.1); } to { opacity: 1; transform: none; } }
+    .m3b-hdr-sub { font-size: 8px; font-weight: 600; color: var(--muted); font-family: ui-monospace, monospace; white-space: nowrap; letter-spacing: -0.02em; }
+    .m3b-xl .m3b-cell { width: 68px; height: 42px; }
+
     /* Cat Vision Layer Stage */
     .cat-frame {
       position: relative; width: 100%; max-width: 440px; aspect-ratio: 4 / 3;
@@ -1027,40 +1048,41 @@
         onEnter: () => renderS5()
       });
 
-      // ==================== SLIDE 6 (idx 5): 3BLUE1BROWN ATTENTION MATRIX & TABLE ====================
+      // ==================== SLIDE 6 (idx 5): 3BLUE1BROWN ATTENTION — SENTENCE → NUMBERS → TABLE → MASK ====================
       SLIDES.push({
-        title: '核心引擎：自注意力机制 · 3Blue1Brown 矩阵与表动画',
+        title: '核心引擎：自注意力机制 · 一句话 → 数字 → 两侧表格 → 掩码',
         html: `
           <div class="slide-heading">
-            <h1>自注意力机制：3Blue1Brown 矩阵表与 Q·Kᵀ 匹配动画</h1>
-            <span class="slide-caption">致敬 Grant Sanderson 经典视觉讲法 · 点击任意步骤或「生物」列，追踪得分如何汇总为 ΔE</span>
+            <h1>自注意力机制：一句话 → 变成数字 → 摆到表格两侧 → 互相打分 → 因果掩码</h1>
+            <span class="slide-caption">跟着动画走：中文原句 → 变成数字 → 把数字摆到表格两侧 → 看它们如何互相 attention → 最后盖上看不见未来的掩码</span>
           </div>
           <div class="stage">
             <div class="stage-top-bar">
               <div style="display:flex; gap:5px; flex-wrap:wrap;" id="m3b-step-btns">
-                <button id="m3b-s0" class="btn active" onclick="m3bSetStep(0)">① 词嵌入 E</button>
-                <button id="m3b-s1" class="btn" onclick="m3bSetStep(1)">② 投影 Q / K</button>
-                <button id="m3b-s2" class="btn" onclick="m3bSetStep(2)">③ 点积得分 Q·Kᵀ/√d</button>
-                <button id="m3b-s3" class="btn" onclick="m3bSetStep(3)">④ 掩码 + Softmax</button>
-                <button id="m3b-s4" class="btn" onclick="m3bSetStep(4)">⑤ 加权汇总 V → ΔE</button>
+                <button id="m3b-s0" class="btn active" onclick="m3bSetStep(0)">① 原句</button>
+                <button id="m3b-s1" class="btn" onclick="m3bSetStep(1)">② 变成数字</button>
+                <button id="m3b-s2" class="btn" onclick="m3bSetStep(2)">③ 摆到表格两侧</button>
+                <button id="m3b-s3" class="btn" onclick="m3bSetStep(3)">④ 互相打分 Q·Kᵀ</button>
+                <button id="m3b-s4" class="btn" onclick="m3bSetStep(4)">⑤ 因果掩码</button>
+                <button id="m3b-s5" class="btn" onclick="m3bSetStep(5)">⑥ Softmax → 汇总 V</button>
               </div>
               <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
                 <button id="m3b-mask-btn" class="btn" onclick="m3bToggleMask()">因果掩码：开</button>
                 <button class="btn btn-amber solid" onclick="m3bAutoPlay()">▶ 自动播放动画</button>
               </div>
             </div>
-            <div class="split-2" style="grid-template-columns:1.35fr 1fr;">
-              <div class="panel" style="align-items:center; justify-content:center; gap:8px;">
+            <div class="split-2" style="grid-template-columns:1.38fr 1fr;">
+              <div class="panel" style="align-items:center; justify-content:center; gap:10px;">
                 <div style="display:flex; align-items:center; justify-content:space-between; width:100%; font-size:11.5px;">
-                  <span class="pill p-cyan">Query 列（谁在提问）× Key 行（谁在回答）</span>
+                  <span class="pill p-cyan" id="m3b-pill">① 原句：一句话 → 词元</span>
                   <span id="m3b-col-sum" class="mono" style="color:var(--emerald);"></span>
                 </div>
-                <div id="m3b-grid-wrap" style="overflow:auto; max-width:100%; padding:4px;"></div>
-                <div style="font-size:11px; color:var(--muted);">提示：圆点越大 = 相关性越高；点击顶部任意词元列（如「生物」「森林」）查看它吸收的信息！</div>
+                <div id="m3b-left" style="width:100%; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; min-height:0;"></div>
+                <div id="m3b-foot" style="font-size:11px; color:var(--muted); text-align:center;"></div>
               </div>
               <div class="panel" style="gap:10px; justify-content:space-between;">
                 <div id="m3b-formula" class="code-mini" style="font-size:12px; border-color:var(--cyan);"></div>
-                <div id="m3b-detail" style="flex:1; display:flex; flex-direction:column; gap:8px; justify-content:center; overflow:auto;"></div>
+                <div id="m3b-detail" style="flex:1; display:flex; flex-direction:column; gap:6px; justify-content:center; overflow:auto;"></div>
                 <div id="m3b-update-box" class="code-mini" style="border-color:var(--emerald); color:var(--emerald); font-size:12px;"></div>
               </div>
             </div>
@@ -1845,9 +1867,24 @@
         onEnter: () => { renderS32Ladder(); setS32Tab(0); }
       });
     }
-    // --- SLIDE 6 (idx 5): 3BLUE1BROWN ATTENTION MATRIX & TABLE THEATER ---
+    // --- SLIDE 6 (idx 5): 3BLUE1BROWN ATTENTION — SENTENCE → NUMBERS → TABLE → MASK ---
     const M3B_TOKS = ['毛茸茸', '蓝色', '生物', '漫步', '翠绿', '森林'];
-    // Columns = Query token (who asks), Rows = Key token (who answers)
+    const M3B_COL = ['#38bdf8', '#60a5fa', '#10b981', '#f59e0b', '#a78bfa', '#fb7185'];
+    const M3B_BG = ['rgba(56,189,248,0.15)', 'rgba(96,165,250,0.15)', 'rgba(16,185,129,0.15)', 'rgba(245,158,11,0.15)', 'rgba(167,139,250,0.15)', 'rgba(251,113,133,0.15)'];
+    const M3B_BD = ['rgba(56,189,248,0.5)', 'rgba(96,165,250,0.5)', 'rgba(16,185,129,0.5)', 'rgba(245,158,11,0.5)', 'rgba(167,139,250,0.5)', 'rgba(251,113,133,0.5)'];
+    const M3B_FILL = ['的', '', '', '在', '的', '。'];
+    const M3B_IDS = [1042, 2093, 3187, 4014, 5226, 6310];
+    const M3B_EMB = [
+      [ 0.82, -0.35,  0.51,  0.12],
+      [ 0.14,  0.77, -0.42,  0.05],
+      [-0.31,  0.22,  0.88,  0.41],
+      [ 0.55, -0.18,  0.09, -0.62],
+      [-0.44,  0.61,  0.27,  0.73],
+      [ 0.33,  0.48, -0.15,  0.86]
+    ];
+    const M3B_Q = [[0.74, -0.12, 0.33], [0.21, 0.65, -0.18], [0.52, 0.41, 0.88], [0.10, -0.44, 0.29], [-0.35, 0.72, 0.16], [0.47, 0.18, -0.52]];
+    const M3B_K = [[0.66, -0.28, 0.41], [0.18, 0.57, -0.22], [0.49, 0.36, 0.81], [0.22, -0.31, 0.44], [-0.29, 0.63, 0.25], [0.41, 0.12, -0.47]];
+    // Rows = Key token (谁在回答), Columns = Query token (谁在提问)
     const M3B_RAW = [
       [ 1.2,  0.4,  2.4, -0.5, -0.8, -0.3],
       [ 0.5,  1.4,  2.6, -0.4, -0.2,  0.1],
@@ -1857,26 +1894,30 @@
       [-0.8, -0.5, -0.3,  1.5,  0.6,  1.2]
     ];
     const M3B_INFO = [
-      { f: 'Eᵢ = TokenEmbed(wᵢ) + PosEmbed(i)', d: '每个词元先查表变成一个高维向量 Eᵢ（含词义 + 位置）。接下来我们要让形容词把色彩和毛感信息传递给名词！' },
-      { f: 'Qᵢ = W_Q · Eᵢ   |   Kⱼ = W_K · Eⱼ', d: 'W_Q 把名词变成「提问向量 Q」（例如生物在问：我前面有形容词吗？），W_K 把所有词变成「标签向量 K」。' },
-      { f: 'Score(j, i) = (Kⱼ · Qᵢ) / √d_k', d: '将每个 Key 与 Query 做点积填进这张 6×6 网格！蓝点越大说明越匹配（如「毛茸茸/蓝色 → 生物」得分高达 2.4 / 2.6）。' },
-      { f: 'Pattern = Softmax_col(Score + CausalMask)', d: '为防止偷看未来词，右上角设 -∞；随后对每一列做 Softmax，让每列权重加起来严格等于 1.00！' },
-      { f: 'ΔEᵢ = Σⱼ Pattern(j,i) · (W_V · Eⱼ)   →   E′ᵢ = Eᵢ + ΔEᵢ', d: '按列权重把各词的 Value 向量 Vⱼ 加权相加，生成偏移量 ΔEᵢ，叠加回原词向量——「生物」从此变成「毛茸茸的蓝色生物」！' }
+      { f: '原句 → 词元 (token)', d: '模型看不懂中文句子。第一步：把「毛茸茸的蓝色生物漫步在翠绿的森林。」切成 6 个词元（token）。' },
+      { f: 'Token ID → 词向量 E', d: '每个词元查词表得到一个编号（如 毛茸茸 → #1042），再查嵌入表变成一串数字 E（向量）——文字就这样变成了数字！' },
+      { f: 'Q = W_Q·E（上）  |  K = W_K·E（左）', d: '把数字摆到表格两侧：上面一行是 Query 列（谁在提问），左边一列是 Key 行（谁在回答）。同一个词，两种角色。' },
+      { f: 'Score(j, i) = (Kⱼ · Qᵢ) / √d_k', d: '把左边每个 K 和上面每个 Q 两两点积，填进 6×6 表格：数字越大 = 越相关。「毛茸茸 → 生物」= 2.4，是强关联！' },
+      { f: 'Score + CausalMask（右上角 = −∞）', d: '生成时只能看前面的词：对角线右上方的「未来」全部遮成 −∞。比如「生物」只能看 毛茸茸、蓝色、生物，看不到 漫步、翠绿、森林。' },
+      { f: 'Pattern = Softmax_col(Score + Mask)  →  ΔE = Σ Pattern·V', d: '每一列做 Softmax：一列加起来严格 = 1.00，这就是注意力权重。再按权重把各词的 V 加权相加，叠加回原词向量：E′ = E + ΔE。' }
     ];
     const M3B_V_DESC = ['+蓬松毛感', '+鲜明蓝色', '+生命主体', '+移动动作', '+生机翠绿', '+林木环境'];
-    let m3bStep = 3, m3bCol = 2, m3bMask = true, m3bTimer = null;
+    let m3bStep = 0, m3bCol = 2, m3bMask = true, m3bTimer = null, m3bAnimate = true;
 
-    function m3bSetStep(s) { m3bStep = s; m3bRender(); }
-    function m3bToggleMask() { m3bMask = !m3bMask; document.getElementById('m3b-mask-btn').textContent = `因果掩码：${m3bMask ? '开' : '关'}`; m3bRender(); }
+    function m3bFmt(v) { return (v < 0 ? '−' : '') + Math.abs(v).toFixed(2); }
+    function m3bSetStep(s) { clearTimeout(m3bTimer); m3bStep = Math.max(0, Math.min(5, s)); m3bAnimate = true; m3bRender(); }
+    function m3bPickCol(c) { m3bCol = c; m3bAnimate = false; m3bRender(); }
+    function m3bToggleMask() { m3bMask = !m3bMask; document.getElementById('m3b-mask-btn').textContent = `因果掩码：${m3bMask ? '开' : '关'}`; m3bAnimate = true; m3bRender(); }
     function m3bAutoPlay() {
-      clearInterval(m3bTimer);
-      m3bStep = 0; m3bRender();
-      m3bTimer = setInterval(() => {
-        if (current !== 5) { clearInterval(m3bTimer); return; }
-        m3bStep++;
-        if (m3bStep > 4) { clearInterval(m3bTimer); m3bStep = 4; return; }
-        m3bRender();
-      }, 1100);
+      clearTimeout(m3bTimer);
+      const dwell = [1900, 2700, 2400, 2900, 2500, 3200];
+      m3bStep = 0; m3bAnimate = true; m3bRender();
+      const next = () => {
+        if (current !== 5 || m3bStep >= 5) return;
+        m3bStep++; m3bAnimate = true; m3bRender();
+        m3bTimer = setTimeout(next, dwell[m3bStep]);
+      };
+      m3bTimer = setTimeout(next, dwell[0]);
     }
     function m3bSoftmaxCol(col) {
       const vals = M3B_TOKS.map((_, r) => (m3bMask && r > col) ? -Infinity : M3B_RAW[r][col]);
@@ -1886,63 +1927,144 @@
       return exps.map(e => e / sum);
     }
     function m3bRender() {
-      [0,1,2,3,4].forEach(k => document.getElementById(`m3b-s${k}`)?.classList.toggle('active', k === m3bStep));
-      const wrap = document.getElementById('m3b-grid-wrap');
-      if (!wrap) return;
-      const n = M3B_TOKS.length;
-      const colProbs = M3B_TOKS.map((_, c) => m3bSoftmaxCol(c));
-      let html = `<div class="m3b-matrix" style="grid-template-columns:62px repeat(${n}, 1fr);">`;
-      html += `<div class="m3b-hdr" style="color:var(--muted); font-size:9.5px;">Key \\ Q</div>`;
-      M3B_TOKS.forEach((t, c) => {
-        html += `<div class="m3b-hdr ${c === m3bCol ? 'col-lit' : ''}" onclick="m3bCol=${c};m3bRender();">${t}</div>`;
-      });
-      for (let r = 0; r < n; r++) {
-        const isTopSrc = colProbs[m3bCol][r] > 0.25 && m3bStep >= 3;
-        html += `<div class="m3b-hdr ${isTopSrc ? 'row-lit' : ''}" style="text-align:right; padding-right:6px;">${M3B_TOKS[r]}</div>`;
-        for (let c = 0; c < n; c++) {
-          const masked = m3bMask && r > c && m3bStep >= 3;
-          const raw = M3B_RAW[r][c];
-          const p = colProbs[c][r];
-          let bg = 'rgba(148,163,184,0.08)', inner = '';
-          if (m3bStep <= 1) {
-            inner = `<span style="color:var(--muted);">${m3bStep === 0 ? 'E' : (r === c ? 'Q·K' : '·')}</span>`;
-          } else if (m3bStep === 2) {
-            const col = raw >= 0 ? `rgba(56,189,248,${Math.min(0.82, Math.abs(raw)/3)})` : `rgba(251,113,133,${Math.min(0.65, Math.abs(raw)/2)})`;
-            bg = col;
-            inner = `<span style="color:#f8fafc;">${raw.toFixed(1)}</span>`;
-          } else {
-            if (masked) {
-              inner = `<span style="color:var(--rose); font-size:10px;">-∞</span>`;
-            } else {
-              bg = `rgba(56,189,248,${Math.max(0.08, p * 0.95)})`;
-              const sz = Math.max(8, Math.round(p * 30));
-              inner = m3bStep === 4
-                ? `<div class="m3b-dot" style="width:${sz}px;height:${sz}px;background:${p>0.25?'#f59e0b':'#38bdf8'};" title="${Math.round(p*100)}%"></div><span style="position:absolute;font-size:9.5px;color:#fff;text-shadow:0 1px 2px #000;">${p.toFixed(2)}</span>`
-                : `<span style="color:#f8fafc;">${p.toFixed(2)}</span>`;
-            }
-          }
-          html += `<div class="m3b-cell ${c === m3bCol ? 'col-lit' : ''} ${masked ? 'masked' : ''}" style="background:${bg};" onclick="m3bCol=${c};m3bRender();">${inner}</div>`;
-        }
+      for (let k = 0; k < 6; k++) {
+        const b = document.getElementById(`m3b-s${k}`);
+        if (b) b.classList.toggle('active', k === m3bStep);
       }
-      html += `</div>`;
-      wrap.innerHTML = html;
-      document.getElementById('m3b-col-sum').textContent = m3bStep >= 3 ? `「${M3B_TOKS[m3bCol]}」列之和 = 1.00` : `当前查看列：「${M3B_TOKS[m3bCol]}」`;
-      document.getElementById('m3b-formula').innerHTML = `<b style="color:var(--amber);">${M3B_INFO[m3bStep].f}</b>\n${M3B_INFO[m3bStep].d}`;
+      const left = document.getElementById('m3b-left');
+      if (!left) return;
+      const n = M3B_TOKS.length;
+      const step = m3bStep;
+      const anim = m3bAnimate;
+      m3bAnimate = false;
+      const colProbs = M3B_TOKS.map((_, c) => m3bSoftmaxCol(c));
+      const pills = ['① 原句：一句话 → 词元', '② 词元 → 数字（编号 + 向量）', '③ 摆到表格两侧：上 Query · 左 Key', '④ 两两打分：Q · Kᵀ', '⑤ 因果掩码：未来 = −∞', '⑥ Softmax 加权 → 汇总 V → ΔE'];
+      document.getElementById('m3b-pill').textContent = pills[step];
+
+      let html = '';
+      if (step === 0) {
+        html += `<div class="m3b-sentence-line">`;
+        M3B_TOKS.forEach((t, i) => {
+          html += `<span class="m3b-sent-tok" style="--i:${i}; color:${M3B_COL[i]}; background:${M3B_BG[i]}; border:1px solid ${M3B_BD[i]};">${t}</span>`;
+          if (M3B_FILL[i]) html += `<span class="m3b-sent-p">${M3B_FILL[i]}</span>`;
+        });
+        html += `</div>`;
+        html += `<div class="m3b-arrow-down">↓ 分词 tokenize：一句话 → 6 个词元</div>`;
+        html += `<div class="m3b-chips">` + M3B_TOKS.map((t, i) => `<div class="m3b-chip" style="--i:${i}; --base:650ms; color:${M3B_COL[i]}; background:${M3B_BG[i]}; border-color:${M3B_BD[i]};">${t}</div>`).join('') + `</div>`;
+      } else if (step === 1) {
+        html += `<div class="m3b-chips" style="align-items:stretch; flex-wrap:nowrap; gap:6px;">` + M3B_TOKS.map((t, i) => {
+          const v = M3B_EMB[i];
+          return `<div class="m3b-numcard" style="--i:${i}; width:100px; border-color:${M3B_BD[i]};">
+            <div style="font-weight:800; color:${M3B_COL[i]}; font-size:15px;">${t}</div>
+            <div style="font-size:9px; color:var(--muted);">Token ID</div>
+            <div class="mono" style="font-size:13px; font-weight:800; color:var(--amber);">#${M3B_IDS[i]}</div>
+            <div style="font-size:9px; color:var(--muted); margin-top:2px;">向量 E</div>
+            <div class="mono" style="font-size:9.5px; line-height:1.45; color:var(--text);">[${m3bFmt(v[0])}, ${m3bFmt(v[1])},<br>${m3bFmt(v[2])}, ${m3bFmt(v[3])}]</div>
+          </div>`;
+        }).join('') + `</div>`;
+        html += `<div class="m3b-arrow-down" style="animation-delay:1.2s;">文字 → 编号 → 向量：现在全是数字了</div>`;
+      }
+      if (step >= 2) {
+        html += `<div class="m3b-matrix m3b-xl" style="grid-template-columns:96px repeat(${n}, 1fr);">`;
+        html += `<div class="m3b-hdr" style="font-size:9px; color:var(--muted); cursor:default; line-height:1.3; white-space:normal;">Key ↓<br>Query →</div>`;
+        M3B_TOKS.forEach((t, c) => {
+          const cls = (anim ? 'm3b-drop ' : '') + (c === m3bCol && step >= 3 ? 'col-lit' : '');
+          html += `<div class="m3b-hdr ${cls}" style="--i:${c}; padding:3px 1px; font-size:10.5px;" onclick="m3bPickCol(${c})">
+            <div style="color:${M3B_COL[c]};">${t}</div>
+            <div class="m3b-hdr-sub" style="color:var(--amber);">Q [${m3bFmt(M3B_Q[c][0])},<br>${m3bFmt(M3B_Q[c][1])}, ${m3bFmt(M3B_Q[c][2])}]</div>
+          </div>`;
+        });
+        for (let r = 0; r < n; r++) {
+          const topSrc = step >= 5 && colProbs[m3bCol][r] > 0.25;
+          const rowCls = (anim ? 'm3b-slide ' : '') + (topSrc ? 'row-lit' : '');
+          html += `<div class="m3b-hdr ${rowCls}" style="--i:${r}; text-align:right; padding:2px 6px 2px 0; font-size:10.5px; cursor:default;">
+            <div style="color:${M3B_COL[r]};">${M3B_TOKS[r]}</div>
+            <div class="m3b-hdr-sub">K [${m3bFmt(M3B_K[r][0])},<br>${m3bFmt(M3B_K[r][1])}, ${m3bFmt(M3B_K[r][2])}]</div>
+          </div>`;
+          for (let c = 0; c < n; c++) {
+            const raw = M3B_RAW[r][c];
+            const masked = m3bMask && r > c && step >= 4;
+            const p = colProbs[c][r];
+            let bg = 'rgba(148,163,184,0.07)', inner = '·', cls = '', delay = '';
+            if (step === 2) {
+              inner = `<span style="color:var(--muted);">·</span>`;
+              if (anim) { cls += 'm3b-cellin'; delay = `--d:${c * n + r};`; }
+            } else if (step === 3) {
+              const base = raw >= 0 ? '56,189,248' : '251,113,133';
+              bg = `rgba(${base},${Math.min(0.85, 0.12 + Math.abs(raw) / 3)})`;
+              inner = `<span style="color:#f8fafc;">${raw.toFixed(1)}</span>`;
+              if (anim) { cls += 'm3b-cellin'; delay = `--d:${c * 7 + r};`; }
+            } else if (step === 4) {
+              if (masked) {
+                bg = 'rgba(251,113,133,0.08)';
+                inner = `<span style="color:var(--rose); font-size:10px;">−∞</span>`;
+                cls += 'masked';
+                if (anim) { cls += ' m3b-maskin'; delay = `--d:${c - r};`; }
+              } else {
+                const base = raw >= 0 ? '56,189,248' : '251,113,133';
+                bg = `rgba(${base},${Math.min(0.85, 0.12 + Math.abs(raw) / 3)})`;
+                inner = `<span style="color:#f8fafc;">${raw.toFixed(1)}</span>`;
+              }
+            } else {
+              if (masked) {
+                bg = 'rgba(251,113,133,0.08)';
+                inner = `<span style="color:var(--rose); font-size:10px;">−∞</span>`;
+                cls += 'masked';
+              } else {
+                bg = `rgba(56,189,248,${Math.max(0.08, p * 0.95)})`;
+                const sz = Math.max(8, Math.round(p * 30));
+                inner = `<div class="m3b-dot" style="width:${sz}px;height:${sz}px;background:${p > 0.25 ? '#f59e0b' : '#38bdf8'};" title="${Math.round(p * 100)}%"></div><span style="position:absolute;font-size:9.5px;color:#fff;text-shadow:0 1px 2px #000;">${p.toFixed(2)}</span>`;
+                if (anim) { cls += 'm3b-cellin'; delay = `--d:${c * 7 + r};`; }
+              }
+            }
+            html += `<div class="m3b-cell ${cls} ${c === m3bCol && step >= 3 ? 'col-lit' : ''}" style="${delay} background:${bg};" onclick="m3bPickCol(${c})">${inner}</div>`;
+          }
+        }
+        html += `</div>`;
+      }
+      left.innerHTML = html;
+
+      document.getElementById('m3b-col-sum').textContent = step >= 5 ? `「${M3B_TOKS[m3bCol]}」列之和 = 1.00` : (step >= 3 ? `当前提问列：「${M3B_TOKS[m3bCol]}」` : '');
+      const foots = ['', '', '上面一行是 Query 列（提问者），左边一列是 Key 行（回答者）。点任意列可选中它。', '点任意一列（或格子）切换「谁在提问」，比如点「生物」列。', '被 −∞ 盖住的格子就是「未来」：语言模型只能往回看。右上角按钮可开关掩码。', '每列权重加起来 = 1.00；圆点越大，这个 Key 对当前 Query 的贡献越大。'];
+      document.getElementById('m3b-foot').textContent = step <= 1 ? '提示：点击「▶ 自动播放动画」把整段流程从头看一遍' : foots[step];
+      document.getElementById('m3b-formula').innerHTML = `<b style="color:var(--amber);">${M3B_INFO[step].f}</b>\n${M3B_INFO[step].d}`;
+
       const det = document.getElementById('m3b-detail');
-      const cp = colProbs[m3bCol];
-      det.innerHTML = M3B_TOKS.map((t, r) => {
-        const pct = Math.round(cp[r] * 100);
-        const dim = m3bMask && r > m3bCol && m3bStep >= 3;
-        return `<div style="display:grid; grid-template-columns:56px 1fr 44px; align-items:center; gap:6px; font-size:11.5px; opacity:${dim?0.3:1};">
-          <b style="color:${pct>25?'var(--amber)':'var(--text)'};">${t}</b>
-          <div style="height:10px; background:rgba(148,163,184,0.16); border-radius:99px; overflow:hidden;">
-            <div style="height:100%; width:${m3bStep<3?20:pct}%; background:${pct>25?'var(--amber)':'var(--cyan)'}; transition:width 0.3s;"></div>
-          </div>
-          <span class="mono" style="text-align:right; color:${pct>25?'var(--amber)':'var(--muted)'};">${m3bStep<3?M3B_RAW[r][m3bCol].toFixed(1):pct+'%'}</span>
-        </div>`;
-      }).join('');
-      const topList = M3B_TOKS.map((t, r) => ({ t, p: cp[r], v: M3B_V_DESC[r] })).sort((a, b) => b.p - a.p).slice(0, 2);
-      document.getElementById('m3b-update-box').textContent = `E′(${M3B_TOKS[m3bCol]}) = E(${M3B_TOKS[m3bCol]}) + ${topList.map(x => `${x.p.toFixed(2)}×V(${x.t}:${x.v})`).join(' + ')}`;
+      if (step <= 2) {
+        if (step === 0) {
+          det.innerHTML = `<div class="code-mini" style="font-size:11.5px; line-height:1.7; border-color:var(--muted);">原句：<b>「毛茸茸的蓝色生物漫步在翠绿的森林。」</b><br>→ 先分词：切成 <b>6 个词元（token）</b>。<br><span style="color:var(--muted);">模型不认识汉字，只认识数字。</span></div>`;
+        } else if (step === 1) {
+          det.innerHTML = M3B_TOKS.map((t, i) => `<div style="display:flex; justify-content:space-between; gap:8px; font-size:11.5px; padding:3px 8px; border-radius:7px; background:${M3B_BG[i]}; border:1px solid ${M3B_BD[i]};"><b style="color:${M3B_COL[i]};">${t}</b><span class="mono">#${M3B_IDS[i]}</span></div>`).join('');
+        } else {
+          det.innerHTML = `<div class="code-mini" style="font-size:11.5px; line-height:1.7; border-color:var(--cyan);"><b style="color:var(--cyan);">上边一行 = Query Q</b>（谁在提问）<br><b style="color:var(--amber);">左边一列 = Key K</b>（谁在回答）<br>点任意列看它关注谁 →</div>`;
+        }
+      } else {
+        const cp = colProbs[m3bCol];
+        det.innerHTML = M3B_TOKS.map((t, r) => {
+          const raw = M3B_RAW[r][m3bCol];
+          const masked = step >= 4 && m3bMask && r > m3bCol;
+          const pct = Math.round(cp[r] * 100);
+          let width, label, barCol, dim;
+          if (step === 3) { width = Math.min(100, Math.abs(raw) / 3 * 100); barCol = raw >= 0 ? 'var(--cyan)' : 'var(--rose)'; label = raw.toFixed(1); dim = false; }
+          else if (step === 4) { width = masked ? 0 : Math.min(100, Math.abs(raw) / 3 * 100); barCol = masked ? 'var(--rose)' : (raw >= 0 ? 'var(--cyan)' : 'var(--rose)'); label = masked ? '−∞' : raw.toFixed(1); dim = masked; }
+          else { width = masked ? 0 : pct; barCol = pct > 25 ? 'var(--amber)' : 'var(--cyan)'; label = masked ? '0%' : pct + '%'; dim = masked; }
+          return `<div style="display:grid; grid-template-columns:52px 1fr 40px; align-items:center; gap:6px; font-size:11.5px; opacity:${dim ? 0.35 : 1};">
+            <b style="color:${barCol === 'var(--amber)' ? 'var(--amber)' : M3B_COL[r]};">${t}</b>
+            <div style="height:10px; background:rgba(148,163,184,0.16); border-radius:99px; overflow:hidden;"><div style="height:100%; width:${width}%; background:${barCol}; transition:width 0.3s;"></div></div>
+            <span class="mono" style="text-align:right; color:${barCol};">${label}</span>
+          </div>`;
+        }).join('');
+      }
+
+      const ub = document.getElementById('m3b-update-box');
+      if (step === 5) {
+        ub.style.display = '';
+        const cp = colProbs[m3bCol];
+        const topList = M3B_TOKS.map((t, r) => ({ t, p: cp[r], v: M3B_V_DESC[r] })).sort((a, b) => b.p - a.p).slice(0, 2);
+        ub.textContent = `E′(${M3B_TOKS[m3bCol]}) = E(${M3B_TOKS[m3bCol]}) + ${topList.map(x => `${x.p.toFixed(2)}×V(${x.t}:${x.v})`).join(' + ')}`;
+      } else {
+        ub.style.display = 'none';
+      }
     }
 
     // --- SLIDE 7 (idx 6): LAYER STACKING WITH REAL CAT PHOTO + FALLBACK ---

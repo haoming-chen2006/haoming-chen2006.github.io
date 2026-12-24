@@ -416,6 +416,14 @@
       border-radius: 50%; transition: all 0.25s ease;
     }
 
+    /* 3Blue1Brown Manim clip slides */
+    .clip-layout { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; align-items: center; width: 100%; height: 100%; padding: 14px; }
+    .clip-frame { border-radius: 14px; overflow: hidden; border: 1px solid var(--border-strong); background: #000; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45); }
+    .clip-video { display: block; width: 100%; max-height: 60vh; background: #000; }
+    .clip-notes { display: flex; flex-direction: column; gap: 10px; }
+    .clip-notes .code-mini { font-size: 12px; line-height: 1.75; }
+    @media (max-width: 900px) { .clip-layout { grid-template-columns: 1fr; overflow-y: auto; } .clip-video { max-height: 42vh; } }
+
     .m3b-sentence-line { font-size: 1.55rem; font-weight: 800; letter-spacing: 0.02em; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 6px; line-height: 1.8; }
     .m3b-sent-tok { padding: 1px 8px; border-radius: 9px; animation: m3bTokenIn .55s cubic-bezier(.2,.9,.3,1.3) both; animation-delay: calc(var(--i, 0) * 120ms); }
     .m3b-sent-p { color: var(--muted); font-weight: 600; }
@@ -623,7 +631,8 @@
       { id: 0, label: '第0章 抽象的力量', color: '#f59e0b', start: 0, end: 1 },
       { id: 1, label: '第1章 语言模型与扩散', color: '#38bdf8', start: 2, end: 11 },
       { id: 2, label: '第2章 训练与工具调用', color: '#10b981', start: 12, end: 19 },
-      { id: 3, label: '第3章 智能体、推理与GPU', color: '#a78bfa', start: 20, end: 26 }
+      { id: 3, label: '第3章 智能体、推理与GPU', color: '#a78bfa', start: 20, end: 26 },
+      { id: 4, label: '第4章 3Blue1Brown 原片精讲', color: '#f472b6', start: 27, end: 42 }
     ];
 
     const MORPH_JUMPS = {
@@ -725,10 +734,20 @@
       document.getElementById('btn-next').disabled = current === SLIDES.length - 1;
       document.querySelectorAll('.toc-item').forEach(b => b.classList.toggle('active', Number(b.dataset.idx) === current));
       if (SLIDES[current].onEnter) SLIDES[current].onEnter();
+      document.querySelectorAll('video.clip-video').forEach(v => {
+        if (v.closest('.slide.active')) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+        else v.pause();
+      });
     }
 
     function nextSlide() { if (!isMorphing) go(current + 1, true); }
     function prevSlide() { if (!isMorphing) go(current - 1, false); }
+    function clipPlay(id) {
+      const v = document.getElementById(id);
+      if (!v) return;
+      try { v.currentTime = 0; } catch (e) {}
+      const p = v.play(); if (p && p.catch) p.catch(() => {});
+    }
     function toggleTOC(open) {
       document.getElementById('toc').classList.toggle('open', open);
       document.getElementById('toc-bg').classList.toggle('open', open);
@@ -1865,6 +1884,92 @@
           </div>
         `,
         onEnter: () => { renderS32Ladder(); setS32Tab(0); }
+      });
+
+      // ==================== CHAPTER 4: 3BLUE1BROWN MANIM CLIPS ====================
+      const CLIPS = [
+        { f: '01_embedding_matrix', title: '🎬 原片 · 词嵌入矩阵', h1: '🎬 原片 · 词嵌入矩阵 Embedding Matrix', notes: [
+          ['看什么', '一张巨大的数字表格：每一列就是一个词元的向量 E。词表里每个 token 都对应其中一列数字。'],
+          ['关键', 'E(token) = 嵌入矩阵的一列；真实模型里这一列有几千个数。'],
+          ['联系上一页', '这就是「文字 → 数字」那一步的真实规模。'] ] },
+        { f: '02_attention_patterns', title: '🎬 原片 · 注意力模式：形容词望向名词', h1: '🎬 原片 · 注意力模式 Attention Patterns', notes: [
+          ['看什么', '句子 "a fluffy blue creature roamed the verdant forest" 里，注意力被画成弧线：fluffy、blue 望向 creature，verdant 望向 forest。'],
+          ['关键', '注意力不是人写的规则，而是模型从数据里学出来的「谁和谁有关系」。'],
+          ['联系上一页', '中文例句「毛茸茸的蓝色生物」里发生的事一模一样。'] ] },
+        { f: '03_query_map', title: '🎬 原片 · Query 映射 W_Q：我在找什么？', h1: '🎬 原片 · Query 映射 W_Q', notes: [
+          ['看什么', '左边的词向量（12,288 维）乘上 W_Q，变成右边 128 维 Query/Key 空间里的一支小箭头。'],
+          ['关键', '「creature」的 Q 在问：我前面有形容词吗？'],
+          ['联系上一页', '上一页里的 Q 向量就是这一步算出来的。'] ] },
+        { f: '04_key_map', title: '🎬 原片 · Key 映射 W_K：我提供什么？', h1: '🎬 原片 · Key 映射 W_K', notes: [
+          ['看什么', '同一个词向量乘上 W_K，变成 Key 向量。'],
+          ['关键', '「fluffy」的 K 在回答：我在位置 2，我是一个形容词。'],
+          ['联系上一页', 'Q 和 K 在同一空间里做点积 → 注意力分数。'] ] },
+        { f: '05_scaling_pattern', title: '🎬 原片 · 更长的上下文：缩放注意力模式', h1: '🎬 原片 · 把注意力模式放大 (Scaling a Pattern)', notes: [
+          ['看什么', '把词拉长到几十个 token，注意力矩阵变成几十行几十列的大方格 —— 每一个点都是一个注意力权重（点越大越强）。'],
+          ['关键', '上下文越长，需要计算的注意力对就越多（随长度平方增长）。'],
+          ['联系上一页', '这就是为什么长上下文需要更多算力（KV-Cache 也是为它而生）。'] ] },
+        { f: '06_masking', title: '🎬 原片 · 因果掩码：盖成 −∞ 再 Softmax', h1: '🎬 原片 · 因果掩码 Show Masking', notes: [
+          ['看什么', '左边是未归一化的分数（右上角先盖成 −∞），经过 softmax，变成右边的归一化注意力模式：每列加起来 = 1。'],
+          ['关键', '每个词只能看自己和左边（过去）的词，不能偷看右边（未来）。'],
+          ['联系上一页', '和上一页第 5 步的「因果掩码」是同一件事。'] ] },
+        { f: '07_multi_head', title: '🎬 原片 · 多头注意力：一个头 → 很多个头', h1: '🎬 原片 · 多头注意力 Multi-Head Attention', notes: [
+          ['看什么', '「Single head of attention」：先看清一个头在干什么，然后乘以很多个头。'],
+          ['关键', '每个头有自己的一套 W_Q、W_K、W_V，各自关注不同类型的关系，最后拼接起来。'],
+          ['联系上一页', '一层注意力 = 很多副「理解眼镜」并行工作。'] ] },
+        { f: '08_low_rank', title: '🎬 原片 · 低秩变换：W_V 与 W_O', h1: '🎬 原片 · 低秩变换 Low-Rank Transformation', notes: [
+          ['看什么', '12,288 维的向量 → 128 维（W_V）→ 再回到 12,288 维（W_O），中间被压窄。'],
+          ['关键', 'Value 向量 V = W_V·E 把词义送出去；W_O 再把它变回原来的嵌入空间。'],
+          ['联系上一页', '上一页最后的加权汇总 ΔE 就是走过这两个矩阵。'] ] },
+        { f: '09_cross_attention', title: '🎬 原片 · 交叉注意力：翻译里的 Q 与 K/V', h1: '🎬 原片 · 交叉注意力 Cross-Attention', notes: [
+          ['看什么', '英文「I do not want to pet it」和法文「Je ne veux pas le caresser」两句话之间的连线。'],
+          ['关键', '交叉注意力：Q 来自一边，K/V 来自另一边 —— 一个序列向另一个序列提问。'],
+          ['联系上一页', '自注意力是自己看自己；翻译模型里用它来对齐两种语言。'] ] },
+        { f: '10_mlp_walkthrough', title: '🎬 原片 · MLP：注意力之后的第二站', h1: '🎬 原片 · MLP 内部走一遍', notes: [
+          ['看什么', '一个 token 的向量穿过 MLP 方块：Linear（线性）→ ReLU（非线性）→ Linear。'],
+          ['关键', '注意力负责「交流信息」，MLP 负责「加工信息」。'],
+          ['联系上一页', 'Transformer 的每一层 = 注意力 + MLP。'] ] },
+        { f: '11_stack_of_vectors', title: '🎬 原片 · 向量堆叠：一层层的向量', h1: '🎬 原片 · 向量的堆叠 Stack of Vectors', notes: [
+          ['看什么', '一排排向量（矩阵）上下堆叠：每个 token 的向量一层层往上走。'],
+          ['关键', '每经过一层，向量就被加进新的上下文信息（残差连接：x ← x + 新信息）。'],
+          ['联系上一页', '上一页的 ΔE 叠加回原词向量，在这里变成一整柜子向量。'] ] },
+        { f: '12_network_flow', title: '🎬 原片 · Transformer 全景：从词到下一个词', h1: '🎬 原片 · 全景网络流 High-Level Network Flow', notes: [
+          ['看什么', '「The Computer History Museum is located in」—— 整条流水线走完，最后预测下一个词。'],
+          ['关键', 'Token → Embedding → Attention → MLP →（多层）→ 输出概率 → 下一个词。'],
+          ['联系上一页', '把前面所有页面串成一条线。'] ] },
+        { f: '13_simplified_flow', title: '🎬 原片 · 简化版全景：词向量被更新', h1: '🎬 原片 · 简化版流程 Simplified Flow', notes: [
+          ['看什么', '去掉细节后的简化流程：一句话「Word vectors will be updated to encode more than mere…」'],
+          ['关键', '多层的意义：让每个词向量 encode more than mere meaning —— 编码更多上下文。'],
+          ['联系上一页', '和上一页的流程对照着看。'] ] },
+        { f: '14_linear_regression', title: '🎬 原片 · 线性回归：一条线 ŷ = w·x + b', h1: '🎬 原片 · 线性回归 Linear Regression', notes: [
+          ['看什么', '散点图（横轴 Square footage 面积，纵轴 Price 价格）上放一条直线；刻度盘调斜率 w 和截距 b，直线跟着动。'],
+          ['关键', '模型：ŷ = w·x + b —— 一个 w 乘以 x，再加 b。'],
+          ['联系', '下一页的梯度下降，就是要找出让误差最小的 w 和 b。'] ] },
+        { f: '15_softmax_breakdown', title: '🎬 原片 · Softmax 拆解：分数 → 概率', h1: '🎬 原片 · Softmax 拆解 Softmax Breakdown', notes: [
+          ['看什么', '一根根柱子：把一组分数变成概率分布（每个数 0~1，加起来 = 1）。'],
+          ['关键', '先取 exp（放大差距），再除以总和。'],
+          ['联系上一页', '注意力权重、下一个词的概率，都靠它。'] ] },
+        { f: '16_loss_surface', title: '🎬 原片 · 3D 损失曲面：梯度下降的山谷', h1: '🎬 原片 · 3D 损失曲面 Loss Surface', notes: [
+          ['看什么', '一个真实的 3D 损失曲面（红色碗）：横轴是参数，纵轴是 Loss；红点标着当前 Loss = 4.13。'],
+          ['关键', '训练 = 在这个碗壁上往下走，直到最低点。'],
+          ['联系', '下一页把镜头换成 1D 和 2D，看看每一步是怎么走的。'] ] }
+      ];
+      CLIPS.forEach((c, idx) => {
+        const vid = 'clip-' + idx;
+        SLIDES.push({
+          title: c.title,
+          html: `<div class="slide-heading">
+            <h1>${c.h1}</h1>
+            <span class="slide-caption">🎬 3Blue1Brown Manim 原片（源码：3b1b/videos · 本页实时渲染）· 字幕与解说：中文</span>
+          </div>
+          <div class="stage">
+            <div class="clip-layout">
+              <div class="clip-frame"><video class="clip-video" id="${vid}" src="assets/manim/${c.f}.mp4" controls loop muted playsinline preload="metadata"></video></div>
+              <div class="clip-notes">${c.notes.map((n, i) => `<div class="code-mini" style="border-color:${i === 0 ? 'var(--cyan)' : i === 1 ? 'var(--amber)' : 'var(--emerald)'};"><b>${n[0]}</b><br>${n[1]}</div>`).join('')}</div>
+            </div>
+            <div class="stage-bar"><span class="pill p-cyan">🎬 3Blue1Brown · Manim 渲染</span><span style="font-size:11px;color:var(--muted);">素材：3b1b/videos（CC BY-NC-SA 4.0）· 视频循环播放，可拖动进度条</span></div>
+          </div>`,
+          onEnter: () => clipPlay(vid)
+        });
       });
     }
     // --- SLIDE 6 (idx 5): 3BLUE1BROWN ATTENTION — SENTENCE → NUMBERS → TABLE → MASK ---

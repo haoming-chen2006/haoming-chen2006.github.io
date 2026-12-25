@@ -416,6 +416,33 @@
       border-radius: 50%; transition: all 0.25s ease;
     }
 
+    /* training basics: single neuron + linear regression */
+    .n-body { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 14px 18px; overflow: auto; }
+    .n1-graph { display: flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: wrap; }
+    .n1-node { min-width: 78px; padding: 8px 9px; border-radius: 12px; border: 1.5px solid var(--border-strong); background: var(--surface-2); text-align: center; font-family: ui-monospace, monospace; }
+    .n1-node .lab { display: block; font-size: 9.5px; color: var(--muted); font-family: inherit; margin-bottom: 2px; white-space: nowrap; }
+    .n1-node .val { font-size: 19px; font-weight: 800; color: var(--text-strong); }
+    .n1-node.n1-loss .val { color: var(--amber); }
+    .n1-node.n1-yhat .val { color: var(--emerald); }
+    .n1-op { font-size: 22px; font-weight: 800; color: var(--amber); }
+    .n1-arrow { color: var(--muted); font-size: 16px; }
+    .n1-grads { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .n1-grad { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--violet); background: rgba(167,139,250,0.12); font-size: 11px; }
+    .n1-grad span { color: var(--muted); font-family: ui-monospace, monospace; }
+    .n1-grad b { color: var(--violet); font-size: 16px; font-family: ui-monospace, monospace; }
+    .n1-explain { max-width: 1040px; font-size: 13px; line-height: 1.8; border-color: var(--cyan); }
+    .n2-layout { display: grid; grid-template-columns: 1.35fr 1fr; gap: 12px; padding: 12px 14px; width: 100%; flex: 1; min-height: 0; }
+    .n2-stat { display: flex; flex-direction: column; align-items: center; padding: 6px 4px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); }
+    .n2-stat span { font-size: 10px; color: var(--muted); }
+    .n2-stat b { font-size: 18px; font-family: ui-monospace, monospace; color: var(--amber); }
+    @media (max-width: 900px) { .n2-layout { grid-template-columns: 1fr; overflow-y: auto; } }
+
+    .tok-embs { display: none; flex-direction: column; gap: 5px; overflow-y: auto; flex: 1; padding: 2px 0; }
+    .tok-emb-row { display: flex; align-items: center; gap: 6px; padding: 4px 7px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); font-size: 11px; transition: opacity 0.3s ease; }
+    .tok-emb-id { font-family: ui-monospace, monospace; font-weight: 800; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--border); min-width: 46px; text-align: center; }
+    .tok-emb-vec { font-family: ui-monospace, monospace; color: var(--text); font-size: 10.5px; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tok-emb-vec b { color: var(--violet); }
+
     /* 3Blue1Brown Manim clip slides */
     .clip-layout { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; align-items: center; width: 100%; height: 100%; padding: 14px; }
     .clip-frame { border-radius: 14px; overflow: hidden; border: 1px solid var(--border-strong); background: #000; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45); }
@@ -629,16 +656,16 @@
        ========================================================================= */
     const CHAPTERS = [
       { id: 0, label: '第0章 抽象的力量', color: '#f59e0b', start: 0, end: 1 },
-      { id: 1, label: '第1章 语言模型与扩散', color: '#38bdf8', start: 2, end: 24 },
-      { id: 2, label: '第2章 训练与工具调用', color: '#10b981', start: 25, end: 35 },
-      { id: 3, label: '第3章 智能体、推理与GPU', color: '#a78bfa', start: 36, end: 42 }
+      { id: 1, label: '第1章 语言模型与扩散', color: '#38bdf8', start: 2, end: 25 },
+      { id: 2, label: '第2章 训练与工具调用', color: '#10b981', start: 26, end: 34 },
+      { id: 3, label: '第3章 智能体、推理与GPU', color: '#a78bfa', start: 35, end: 41 }
     ];
 
     const MORPH_JUMPS = {
       '0->1': { label: '★ 封装：电子管缩入逻辑门模块', sel: '#s2-shining-slot' },
       '1->2': { label: '★ 抽象完成 · 进入第 1 章：分词器' },
-      '4->5': { label: '★ 潜入黑盒 · 打开 Transformer 模块' },
-      '35->36': { label: '★ 模型已能调用工具 · 跃迁至自主智能体' }
+      '6->7': { label: '★ 潜入黑盒 · 打开 Transformer 模块' },
+      '34->35': { label: '★ 模型已能调用工具 · 跃迁至自主智能体' }
     };
 
     const TOK_PALETTE = [
@@ -778,6 +805,247 @@
     /* =========================================================================
        DEFINE ALL 32 SLIDES
        ========================================================================= */
+    // --- TRAINING BASICS SLIDES: SINGLE NEURON + LINEAR REGRESSION ---
+    const N1_PRESETS = [[2, 5], [1, 3], [3, 4]];
+    let n1 = { pi: 0, x: 2, y: 5, w: 0.5, b: 0, lr: 0.05, s: 0, iter: 0, g: null, prev: null, timer: null };
+    function n1F(v) { return (v < 0 ? '−' : '') + Math.abs(v).toFixed(2); }
+    function n1SetPreset(i) {
+      clearTimeout(n1.timer);
+      n1.pi = i; n1.x = N1_PRESETS[i][0]; n1.y = N1_PRESETS[i][1];
+      n1.w = 0.5; n1.b = 0; n1.s = 0; n1.iter = 0; n1.g = null; n1.prev = null;
+      n1Render();
+    }
+    function n1Reset() { clearTimeout(n1.timer); n1SetPreset(n1.pi); }
+    function n1Next() {
+      if (n1.s === 3) {
+        n1.prev = { w: n1.w, b: n1.b };
+        n1.w = n1.w - n1.lr * n1.g.gw;
+        n1.b = n1.b - n1.lr * n1.g.gb;
+        n1.iter++;
+        n1.s = 4;
+      } else if (n1.s === 4) {
+        n1.s = 0;
+      } else {
+        n1.s++;
+        if (n1.s === 3) {
+          const yhat = n1.w * n1.x + n1.b;
+          const dLy = 2 * (yhat - n1.y);
+          n1.g = { dLy: dLy, gw: dLy * n1.x, gb: dLy };
+        }
+      }
+      n1Render();
+    }
+    function n1Auto() {
+      clearTimeout(n1.timer);
+      const target = n1.iter + 5;
+      const tick = () => {
+        n1Next();
+        if (n1.iter < target) n1.timer = setTimeout(tick, 700);
+      };
+      tick();
+    }
+    function n1Render() {
+      const body = document.getElementById('n1-body');
+      if (!body) return;
+      const x = n1.x, y = n1.y, w = n1.w, b = n1.b, s = n1.s;
+      const wx = w * x, yhat = wx + b, loss = (yhat - y) * (yhat - y);
+      const g = n1.g || { dLy: 0, gw: 0, gb: 0 };
+      const f = n1F;
+      const q = '<span style="color:var(--muted);">?</span>';
+      const wxD = (s >= 1 && s < 4) ? f(wx) : q;
+      const yhD = (s >= 1 && s < 4) ? f(yhat) : q;
+      const loD = (s >= 2 && s < 4) ? loss.toFixed(2) : q;
+      const node = (lab, val, cls) => `<div class="n1-node ${cls || ''}"><span class="lab">${lab}</span><span class="val">${val}</span></div>`;
+      let explain = '';
+      if (s === 0) explain = `准备：一个神经元 <b>ŷ = w·x + b</b>。当前 w = ${f(w)}, b = ${f(b)}；例题 x = ${x} → 目标 y = ${y}。点击「▶ 下一步」开始前向传播。`;
+      else if (s === 1) explain = `① 前向传播：w·x = ${f(w)} × ${x} = ${f(wx)}；再 + b = ${f(b)} → ŷ = ${f(yhat)}。`;
+      else if (s === 2) explain = `② 计算损失：L = (ŷ − y)² = (${f(yhat)} − ${y})² = <b style="color:var(--amber);">${loss.toFixed(2)}</b> —— 预测离目标越远，损失越大。`;
+      else if (s === 3) explain = `③ 反向传播（链式法则）：∂L/∂ŷ = 2(ŷ − y) = ${f(g.dLy)} → ∂L/∂w = ∂L/∂ŷ · x = ${f(g.gw)}，∂L/∂b = ∂L/∂ŷ = ${f(g.gb)}。负号说明「w 变大 → 损失变小」。`;
+      else if (s === 4 && n1.prev) explain = `④ 更新参数（梯度下降）：w ← w − η·∂L/∂w = ${f(n1.prev.w)} − 0.05 × (${f(g.gw)}) = <b style="color:var(--emerald);">${f(w)}</b>；b ← ${f(n1.prev.b)} − 0.05 × (${f(g.gb)}) = <b style="color:var(--emerald);">${f(b)}</b>。再点「▶ 下一步」带着新的 w、b 进入下一轮！`;
+      body.innerHTML = `
+        <div class="n1-graph">
+          ${node('输入 x', f(x))}
+          <span class="n1-op">×</span>
+          ${node('权重 w', f(w))}
+          <span class="n1-arrow">→</span>
+          ${node('乘积 w·x', wxD)}
+          <span class="n1-op">+</span>
+          ${node('偏置 b', f(b))}
+          <span class="n1-arrow">→</span>
+          ${node('预测 ŷ = w·x + b', yhD, 'n1-yhat')}
+          <span class="n1-arrow">→</span>
+          ${node('损失 L = (ŷ − y)²', loD, 'n1-loss')}
+        </div>
+        <div class="n1-grads" style="${s >= 3 ? '' : 'display:none;'}">
+          <div class="n1-grad"><span>∂L/∂ŷ = 2(ŷ − y)</span><b>${f(g.dLy)}</b></div>
+          <div class="n1-grad"><span>∂L/∂w = ∂L/∂ŷ · x</span><b>${f(g.gw)}</b></div>
+          <div class="n1-grad"><span>∂L/∂b = ∂L/∂ŷ</span><b>${f(g.gb)}</b></div>
+        </div>
+        <div class="n1-explain code-mini">${explain}</div>`;
+      const pill = document.getElementById('n1-pill');
+      const labels = ['准备', '① 前向传播', '② 计算损失', '③ 反向传播（求梯度）', '④ 更新参数（梯度下降）'];
+      if (pill) pill.textContent = labels[s];
+      const it = document.getElementById('n1-iter');
+      if (it) it.textContent = `第 ${n1.iter} 轮训练`;
+    }
+
+    const N2_DATA = (() => {
+      let seed = 11;
+      const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+      const gauss = () => { const u = Math.max(1e-6, rnd()), v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+      const pts = [];
+      for (let i = 0; i < 24; i++) {
+        const x = 1 + rnd() * 9;
+        const y = Math.max(0.4, 1 + 0.75 * x + 0.8 * gauss());
+        pts.push([x, y]);
+      }
+      return pts;
+    })();
+    const N2_LR = 0.01;
+    let n2 = { w: 0, b: 0, epoch: 0, hist: [], timer: null };
+    function n2Loss(w, b) {
+      let s = 0;
+      for (const p of N2_DATA) { const e = p[1] - (w * p[0] + b); s += e * e; }
+      return s / N2_DATA.length;
+    }
+    function n2Grads() {
+      let gw = 0, gb = 0;
+      for (const p of N2_DATA) { const e = p[1] - (n2.w * p[0] + n2.b); gw += p[0] * e; gb += e; }
+      return { gw: -2 * gw / N2_DATA.length, gb: -2 * gb / N2_DATA.length };
+    }
+    function n2Init() { if (!n2.hist.length) n2Reset(); else n2Draw(); }
+    function n2Reset() { clearTimeout(n2.timer); n2.w = 0; n2.b = 0; n2.epoch = 0; n2.hist = [n2Loss(0, 0)]; n2Draw(); }
+    function n2Step() {
+      const g = n2Grads();
+      n2.w -= N2_LR * g.gw;
+      n2.b -= N2_LR * g.gb;
+      n2.epoch++;
+      n2.hist.push(n2Loss(n2.w, n2.b));
+      n2Draw();
+    }
+    function n2Auto() {
+      clearTimeout(n2.timer);
+      const target = n2.epoch + 30;
+      const tick = () => {
+        n2Step();
+        if (n2.epoch < target) n2.timer = setTimeout(tick, 160);
+      };
+      tick();
+    }
+    function n2Draw() {
+      const cv = document.getElementById('n2-plot');
+      if (!cv) return;
+      const ctx = cv.getContext('2d');
+      const W = cv.width, H = cv.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#0a1020'; ctx.fillRect(0, 0, W, H);
+      const padL = 46, padR = 16, padT = 16, padB = 34;
+      const X = function (x) { return padL + (x / 10.5) * (W - padL - padR); };
+      const Y = function (y) { return H - padB - (y / 10.5) * (H - padT - padB); };
+      ctx.strokeStyle = 'rgba(148,163,184,0.16)'; ctx.lineWidth = 1;
+      for (let g = 0; g <= 10; g++) {
+        ctx.beginPath(); ctx.moveTo(X(g), Y(0)); ctx.lineTo(X(g), Y(10)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(X(0), Y(g)); ctx.lineTo(X(10), Y(g)); ctx.stroke();
+      }
+      ctx.fillStyle = '#8aa0bf'; ctx.font = '12px sans-serif';
+      ctx.fillText('x（输入）', W - 84, H - 10);
+      ctx.save(); ctx.translate(16, H / 2 + 10); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText('y（真实答案）', 0, 0); ctx.restore(); ctx.textAlign = 'left';
+      for (const p of N2_DATA) { ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), 4.2, 0, Math.PI * 2); ctx.fill(); }
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3.5; ctx.beginPath();
+      ctx.moveTo(X(0), Y(n2.b)); ctx.lineTo(X(10), Y(n2.w * 10 + n2.b)); ctx.stroke();
+      const el = function (id) { return document.getElementById(id); };
+      if (el('n2-w')) el('n2-w').textContent = n2.w.toFixed(2);
+      if (el('n2-b')) el('n2-b').textContent = n2.b.toFixed(2);
+      if (el('n2-loss-v')) el('n2-loss-v').textContent = n2Loss(n2.w, n2.b).toFixed(2);
+      const g = n2Grads();
+      if (el('n2-gw')) el('n2-gw').textContent = n1F(g.gw);
+      if (el('n2-gb')) el('n2-gb').textContent = n1F(g.gb);
+      if (el('n2-epoch')) el('n2-epoch').textContent = String(n2.epoch);
+      const lc = el('n2-loss');
+      if (lc) {
+        const c2 = lc.getContext('2d');
+        const W2 = lc.width, H2 = lc.height;
+        c2.clearRect(0, 0, W2, H2);
+        const hist = n2.hist;
+        if (hist.length > 1) {
+          const mx = Math.max.apply(null, hist), mn = Math.min.apply(null, hist);
+          const px = function (i) { return 8 + (i / Math.max(1, hist.length - 1)) * (W2 - 16); };
+          const py = function (v) { return H2 - 10 - ((v - mn) / Math.max(1e-9, mx - mn)) * (H2 - 26); };
+          c2.strokeStyle = '#38bdf8'; c2.lineWidth = 2.5; c2.beginPath();
+          hist.forEach(function (v, i) { if (i) c2.lineTo(px(i), py(v)); else c2.moveTo(px(i), py(v)); });
+          c2.stroke();
+          c2.fillStyle = '#f59e0b'; c2.beginPath(); c2.arc(px(hist.length - 1), py(hist[hist.length - 1]), 4, 0, Math.PI * 2); c2.fill();
+        }
+        c2.fillStyle = '#8aa0bf'; c2.font = '10px sans-serif'; c2.fillText('Loss（MSE）随步数下降', 8, 14);
+      }
+    }
+    function buildTrainingSlides() {
+      return [
+        {
+          title: '训练基础 ① · 单个神经元：前向 → 损失 → 反向 → 更新',
+          html: `<div class="slide-heading">
+            <h1>训练基础 ① · 单个神经元：乘法 → 加法 → 损失 → 反向 → 更新</h1>
+            <span class="slide-caption">跟着数字走一遍：前向传播 → 算损失 → 反向传播（链式法则求梯度）→ 更新 w、b。这就是梯度下降的最小单元。</span>
+          </div>
+          <div class="stage">
+            <div class="stage-top-bar">
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-cyan solid" onclick="n1Next()">▶ 下一步</button>
+                <button class="btn btn-amber solid" onclick="n1Auto()">⚡ 自动训练 5 轮</button>
+                <button class="btn" onclick="n1Reset()">↺ 重置</button>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <button class="btn" onclick="n1SetPreset(0)">例题 x=2, y=5</button>
+                <button class="btn" onclick="n1SetPreset(1)">例题 x=1, y=3</button>
+                <button class="btn" onclick="n1SetPreset(2)">例题 x=3, y=4</button>
+                <span class="pill p-amber mono">η = 0.05</span>
+              </div>
+            </div>
+            <div id="n1-body" class="n-body"></div>
+            <div class="stage-bar">
+              <span class="pill p-cyan" id="n1-pill">准备</span>
+              <span class="mono" id="n1-iter" style="font-size:11px; color:var(--muted);">第 0 轮训练</span>
+            </div>
+          </div>`,
+          onEnter: () => n1Render()
+        },
+        {
+          title: '训练基础 ② · 线性回归：很多样本 → 损失 → 梯度下降',
+          html: `<div class="slide-heading">
+            <h1>训练基础 ② · 线性回归：很多样本 → 损失 → 梯度下降</h1>
+            <span class="slide-caption">把「单个神经元」放大到一堆数据点：每按一步，w 和 b 就朝损失变小的方向挪一点，直线越来越贴合数据</span>
+          </div>
+          <div class="stage">
+            <div class="stage-top-bar">
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-cyan solid" onclick="n2Step()">▶ 走一步梯度下降</button>
+                <button class="btn btn-amber solid" onclick="n2Auto()">⚡ 自动训练 30 步</button>
+                <button class="btn" onclick="n2Reset()">↺ 重置</button>
+              </div>
+              <span class="pill p-amber mono">学习率 η = 0.01</span>
+            </div>
+            <div class="n2-layout">
+              <div class="panel" style="gap:6px;">
+                <canvas id="n2-plot" width="760" height="420" style="width:100%; height:auto; border-radius:10px;"></canvas>
+              </div>
+              <div class="panel" style="gap:10px; justify-content:center;">
+                <div class="code-mini" style="font-size:12px;">模型：<b>ŷ = w·x + b</b>　损失（MSE）：<b>L = mean((y − ŷ)²)</b></div>
+                <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">
+                  <div class="n2-stat"><span>w（斜率）</span><b id="n2-w">0.00</b></div>
+                  <div class="n2-stat"><span>b（截距）</span><b id="n2-b">0.00</b></div>
+                  <div class="n2-stat"><span>Loss</span><b id="n2-loss-v">—</b></div>
+                </div>
+                <canvas id="n2-loss" width="360" height="120" style="width:100%; border-radius:10px; background:rgba(6,9,19,0.5);"></canvas>
+                <div class="code-mini" style="font-size:11px; border-color:var(--violet);">梯度（反向传播算出来的）<br>∂L/∂w = <b id="n2-gw">—</b> · ∂L/∂b = <b id="n2-gb">—</b></div>
+                <div style="font-size:11px; color:var(--muted);">第 <b id="n2-epoch">0</b> 步 · 直线在一点点「转正」</div>
+              </div>
+            </div>
+          </div>`,
+          onEnter: () => n2Init()
+        }
+      ];
+    }
+
     function registerAllSlides() {
       // ==================== CHAPTER 0 (SLIDES 1-2) ====================
       SLIDES.push({
@@ -899,7 +1167,7 @@
         html: `
           <div class="slide-heading">
             <h1>第1章 · 分词器全景：文字如何变成数字再还原？</h1>
-            <span class="slide-caption">一页看完三步动画：① 激光切词元 → ② 查 100,277 行词表变整数 → ③ 隐藏原文反向查表还原</span>
+            <span class="slide-caption">一页看完四步动画：① 激光切词元 → ② 查 100,277 行词表变整数 → ③ 隐藏原文反向查表还原 → ④ 每个 ID 查「嵌入矩阵」变成一串数字（向量）</span>
           </div>
           <div class="stage" style="position:relative;">
             <div class="stage-top-bar">
@@ -913,6 +1181,7 @@
                 <button id="tok-b1" class="btn btn-cyan solid" onclick="tokPhase1()">① 切分词元</button>
                 <button id="tok-b2" class="btn btn-amber" onclick="tokPhase2()">② 查表变数字</button>
                 <button id="tok-b3" class="btn btn-emerald" onclick="tokPhase3()">③ 反向还原</button>
+                <button id="tok-b4" class="btn btn-violet solid" onclick="tokPhase4()">④ 查嵌入矩阵 → 向量</button>
                 <button class="btn" onclick="tokReset()">↺ 重置</button>
               </div>
             </div>
@@ -940,6 +1209,7 @@
               <div class="tok-col">
                 <span class="pill p-emerald" style="width:fit-content;">③ 输出整数序列 (Token IDs)</span>
                 <div class="tok-ids" id="tok-ids"></div>
+                <div class="tok-embs" id="tok-embs"></div>
                 <div class="code-mini" style="font-size:11.5px; color:var(--muted);" id="tok-summary">
                   点击上方「① 切分词元」开始演示！
                 </div>
@@ -1016,7 +1286,7 @@
                     <span style="font-size:11px; color:#8aa0bf; font-weight:600;">输入整句 → 吐出概率</span>
                   </div>
                   <div style="font-size:11px; color:#8aa0bf;">暂不看内部 QKV / Transformer</div>
-                  <button class="btn" style="margin-top:8px; font-size:10.5px; padding:4px 10px;" onclick="go(6,true)">拆开黑盒看内部 → 第 7 页</button>
+                  <button class="btn" style="margin-top:8px; font-size:10.5px; padding:4px 10px;" onclick="go(8,true)">拆开黑盒看内部 → 第 9 页</button>
                 </div>
               </div>
 
@@ -1950,7 +2220,11 @@
         { f: '16_loss_surface', title: '🎬 原片 · 3D 损失曲面：梯度下降的山谷', h1: '🎬 原片 · 3D 损失曲面 Loss Surface', notes: [
           ['看什么', '一个真实的 3D 损失曲面（红色碗）：横轴是参数，纵轴是 Loss；红点标着当前 Loss = 4.13。'],
           ['关键', '训练 = 在这个碗壁上往下走，直到最低点。'],
-          ['联系', '下一页把镜头换成 1D 和 2D，看看每一步是怎么走的。'] ] }
+          ['联系', '下一页把镜头换成 1D 和 2D，看看每一步是怎么走的。'] ] },
+        { f: '17_vector_space', title: '🎬 原片 · 嵌入空间：词是一支 3D 向量', h1: '🎬 原片 · 三维向量空间里的嵌入 ThreeDSpaceExample', notes: [
+          ['看什么', '三维坐标系里的一支向量 (3.0, 1.0, 2.0)：沿 x、y、z 三个方向的箭头分量。词嵌入就是「高维空间里的一个点 / 向量」。'],
+          ['关键', '意义相近的词，向量方向也相近（夹角小、点积大）。'],
+          ['联系上一页', '前面把词变成了数字；这一页看这些数字放进空间里是什么样子。'] ] }
       ];
       const __CLIPS = CLIPS.map((c, idx) => {
         const vid = 'clip-' + idx;
@@ -1974,15 +2248,17 @@
       // O=主线原幻灯片(0-26)，C=原片：0 词嵌入矩阵, 1 注意力模式, 2 Query 映射, 3 Key 映射, 4 缩放模式, 5 因果掩码,
       // 6 多头, 7 低秩, 8 交叉注意力, 9 MLP, 10 向量堆叠, 11 全景流程, 12 简化流程, 13 线性回归, 14 Softmax, 15 3D 损失曲面
       const __OLD = SLIDES.splice(0);
+      const __NEW = buildTrainingSlides();
       const __ORDER = [
-        'O0', 'O1', 'O2', 'C0', 'O3', 'C11', 'O4', 'C12', 'O5',
-        'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8',
-        'O6', 'C9', 'C10', 'O7', 'O8', 'O9', 'O10', 'O11',
-        'O12', 'C13', 'O13', 'C14', 'C15',
+        'O0', 'O1', 'O2', 'C0', 'C16', 'O8', 'O3', 'C11', 'O4', 'C12',
+        'N0', 'N1', 'C13', 'C15', 'O5',
+        'C1', 'C2', 'C3', 'C4',
+        'O6', 'C9', 'C10', 'O7', 'O9', 'O10', 'O11',
+        'O12', 'O13', 'C14',
         'O14', 'O15', 'O16', 'O17', 'O18', 'O19',
         'O20', 'O21', 'O22', 'O23', 'O24', 'O25', 'O26'
       ];
-      __ORDER.forEach(tok => SLIDES.push(tok[0] === 'O' ? __OLD[+tok.slice(1)] : __CLIPS[+tok.slice(1)]));
+      __ORDER.forEach(tok => SLIDES.push(tok[0] === 'O' ? __OLD[+tok.slice(1)] : tok[0] === 'N' ? __NEW[+tok.slice(1)] : __CLIPS[+tok.slice(1)]));
     }
     // --- SLIDE 6 (idx 5): 3BLUE1BROWN ATTENTION — SENTENCE → NUMBERS → TABLE → MASK ---
     const M3B_TOKS = ['毛茸茸', '蓝色', '生物', '漫步', '翠绿', '森林'];
@@ -2030,7 +2306,7 @@
       const dwell = [1900, 2700, 2400, 2900, 2500, 3200];
       m3bStep = 0; m3bAnimate = true; m3bRender();
       const next = () => {
-        if (current !== 8 || m3bStep >= 5) return;
+        if (current !== 14 || m3bStep >= 5) return;
         m3bStep++; m3bAnimate = true; m3bRender();
         m3bTimer = setTimeout(next, dwell[m3bStep]);
       };
@@ -2259,7 +2535,7 @@
     function runS8Forward() {
       clearInterval(s8Timer); let i = 0; s8Sel = 0; renderS8();
       s8Timer = setInterval(() => {
-        if (current !== 17) { clearInterval(s8Timer); return; }
+        if (current !== 19) { clearInterval(s8Timer); return; }
         i++; s8Sel = i; renderS8();
         if (i >= 3) clearInterval(s8Timer);
       }, 650);
@@ -2357,7 +2633,7 @@
     function s10Play() {
       clearInterval(s10T); s10Step = 0; s10Render();
       s10T = setInterval(() => {
-        if (current !== 21) { clearInterval(s10T); return; }
+        if (current !== 5) { clearInterval(s10T); return; }
         s10Step++;
         if (s10Step > 3) { clearInterval(s10T); s10Step = 3; return; }
         s10Render();
@@ -2680,10 +2956,23 @@
       if (tokPhase === 0) tokRenderIdle();
       else tokDrawAllBeams();
     }
+    function tokEmbVec(id) {
+      const v = [];
+      for (let k = 0; k < 6; k++) {
+        const x = Math.sin(id * 12.9898 + k * 78.233) * 43758.5453;
+        v.push((((x - Math.floor(x)) * 2 - 1) * 0.95));
+      }
+      return v.map(n => (n < 0 ? '−' : '') + Math.abs(n).toFixed(2));
+    }
+    function tokHideEmbs() {
+      const embs = document.getElementById('tok-embs');
+      if (embs) { embs.style.display = 'none'; embs.innerHTML = ''; }
+    }
     function tokRenderIdle() {
       const chips = document.getElementById('tok-chips');
       const ids = document.getElementById('tok-ids');
       const recon = document.getElementById('tok-recon-box');
+      tokHideEmbs();
       const stBox = document.getElementById('tok-sent-box');
       const svg = document.getElementById('tok-beam-svg');
       if (chips) chips.innerHTML = `<span style="font-size:12px; color:var(--muted);">点击「① 切分词元」启动激光切片</span>`;
@@ -2742,6 +3031,7 @@
       if (stBox) stBox.style.opacity = '1';
       if (stText) stText.textContent = txt;
       if (recon) recon.style.display = 'none';
+      tokHideEmbs();
       const laser = document.getElementById('tok-laser');
       if (laser) { laser.classList.remove('sweep'); void laser.offsetWidth; laser.classList.add('sweep'); }
       tokRenderTable();
@@ -2776,6 +3066,7 @@
       if (tokPhase < 1) tokPhase1();
       tokClearTimers();
       tokPhase = 2;
+      tokHideEmbs();
       const chips = document.getElementById('tok-chips');
       if (chips && !chips.querySelector('.tok-chip')) {
         chips.innerHTML = tokData.map((d, i) => `<span class="tok-chip" data-tok-chip="${i}"
@@ -2816,6 +3107,7 @@
       }
       tokClearTimers();
       tokPhase = 3;
+      tokHideEmbs();
       const stBox = document.getElementById('tok-sent-box');
       const recon = document.getElementById('tok-recon-box');
       if (stBox) stBox.style.opacity = '0.18';
@@ -2831,6 +3123,36 @@
       });
       const sum = document.getElementById('tok-summary');
       if (sum) sum.textContent = '阶段 ③：只需同一张词表，纯整数序列即可 100% 无损还原回人类文字！';
+    }
+    function tokPhase4() {
+      if (tokPhase < 2) {
+        tokPhase2();
+        const wait = setTimeout(tokPhase4, 250 + tokData.length * 190);
+        tokTimers.push(wait);
+        return;
+      }
+      tokClearTimers();
+      tokPhase = 4;
+      const embs = document.getElementById('tok-embs');
+      if (!embs) return;
+      embs.style.display = 'flex';
+      embs.innerHTML = `<div style="font-size:10.5px; color:var(--violet); font-weight:800; padding:2px 4px;">Embedding Matrix · 100,277 行 × 每行一串数字</div>`;
+      tokData.forEach((d, i) => {
+        const t = setTimeout(() => {
+          const row = document.createElement('div');
+          row.className = 'tok-emb-row';
+          row.style.opacity = '0';
+          row.innerHTML = `<span class="tok-emb-id" style="color:${d.pal.fg}; border-color:${d.pal.bd};">${d.id}</span>` +
+            `<span style="color:var(--muted);">→</span>` +
+            `<span class="tok-emb-vec">[${tokEmbVec(d.id).map(x => `<b>${x}</b>`).join(', ')}]</span>`;
+          embs.appendChild(row);
+          requestAnimationFrame(() => { row.style.opacity = '1'; });
+          tokHighlight(i);
+        }, 120 + i * 200);
+        tokTimers.push(t);
+      });
+      const sum = document.getElementById('tok-summary');
+      if (sum) sum.textContent = '阶段 ④：每个整数 ID 是嵌入矩阵的一行 → 查出一串数字（向量 E）。文字 → 编号 → 向量，现在每个词都是「有意义的数字」了！';
     }
     function tokHighlight(idx, reverse = false) {
       tokClearHighlight();
@@ -3042,7 +3364,7 @@
       clearInterval(s4.timer);
       if (!s4GetNode(s4.path).kids?.length) s4.path = [];
       s4.timer = setInterval(() => {
-        if (current !== 4) { clearInterval(s4.timer); return; }
+        if (current !== 6) { clearInterval(s4.timer); return; }
         const cur = s4GetNode(s4.path);
         if (!cur.kids || !cur.kids.length) { clearInterval(s4.timer); return; }
         s4Choose(0, null);
@@ -3285,7 +3607,7 @@
       clearInterval(s6Timer);
       const ws = S6_SENTS[s6Idx].words; let i = 0;
       s6Timer = setInterval(() => {
-        if (current !== 8) { clearInterval(s6Timer); return; }
+        if (current !== 14) { clearInterval(s6Timer); return; }
         s6Word = i % ws.length; renderS6(); i++;
         if (i >= ws.length) { clearInterval(s6Timer); s6Word = S6_SENTS[s6Idx].def; renderS6(); }
       }, 420);
@@ -3430,7 +3752,7 @@
       const box = document.getElementById('s12-ar'), c = document.getElementById('c-s12');
       box.innerHTML = ''; let step = 0;
       s12T = setInterval(() => {
-        if (current !== 22) { clearInterval(s12T); return; }
+        if (current !== 23) { clearInterval(s12T); return; }
         if (step < words.length) box.innerHTML += `<span class="pill p-cyan" style="font-size:15px;">${words[step]}</span>`;
         renderDiffArt(c, 0, Math.min(1, (step + 1) / words.length));
         step++; if (step >= words.length) clearInterval(s12T);
@@ -3450,7 +3772,7 @@
       clearInterval(s13T);
       let t = forward ? 0 : 1000;
       s13T = setInterval(() => {
-        if (current !== 23) { clearInterval(s13T); return; }
+        if (current !== 24) { clearInterval(s13T); return; }
         t = forward ? Math.min(1000, t + 50) : Math.max(0, t - 50);
         document.getElementById('s13-r').value = t; drawS13();
         if ((forward && t >= 1000) || (!forward && t <= 0)) clearInterval(s13T);
@@ -3487,7 +3809,7 @@
       clearInterval(s14Timer);
       if (s14Step >= 6) { s14Step = 0; renderS14(); }
       const runOne = () => {
-        if (current !== 24 || s14Step >= 6) { clearInterval(s14Timer); return; }
+        if (current !== 25 || s14Step >= 6) { clearInterval(s14Timer); return; }
         stepS14();
       };
       runOne();
@@ -3937,7 +4259,7 @@
     function s27AutoPlay() {
       clearInterval(s27Timer); s27Cur = 1; renderS27();
       s27Timer = setInterval(() => {
-        if (current !== 37 || s27Cur >= 5) { clearInterval(s27Timer); return; }
+        if (current !== 36 || s27Cur >= 5) { clearInterval(s27Timer); return; }
         s27Cur++; renderS27();
       }, 900);
     }
@@ -3995,7 +4317,7 @@
       if (maIdx >= MA_BASE_MSGS.length) maReset();
       maStep();
       maTimer = setInterval(() => {
-        if (current !== 38 || maIdx >= MA_BASE_MSGS.length) { clearInterval(maTimer); return; }
+        if (current !== 37 || maIdx >= MA_BASE_MSGS.length) { clearInterval(maTimer); return; }
         maStep();
       }, 950);
     }
@@ -4135,7 +4457,7 @@
     function krAutoPlay() {
       clearInterval(krTimer); krCur = 0; krRender();
       krTimer = setInterval(() => {
-        if (current !== 41) { clearInterval(krTimer); return; }
+        if (current !== 40) { clearInterval(krTimer); return; }
         krCur = (krCur + 1) % KR_LINES.length; krRender();
       }, 1050);
     }
@@ -4161,8 +4483,8 @@
     // --- SLIDE 27 (idx 26): 7-LAYER LADDER, QUIZ & REFERENCES (UPDATED JUMP INDICES) ---
     const S32_LAD = [
       { n: '01 真空电子管', go: 0 }, { n: '02 逻辑门与芯片', go: 1 }, { n: '03 分词器与词表', go: 2 },
-      { n: '04 3B1B 自注意力与堆叠', go: 8 }, { n: '05 训练与 Scaling Laws', go: 30 },
-      { n: '06 工具调用与自主智能体', go: 36 }, { n: '07 GPU 推理与 Triton 算子', go: 40 }
+      { n: '04 3B1B 自注意力与堆叠', go: 14 }, { n: '05 训练与 Scaling Laws', go: 29 },
+      { n: '06 工具调用与自主智能体', go: 35 }, { n: '07 GPU 推理与 Triton 算子', go: 39 }
     ];
     let s32Lit = -1;
     function renderS32Ladder() {

@@ -416,6 +416,29 @@
       border-radius: 50%; transition: all 0.25s ease;
     }
 
+    /* attention heatmap (56 tokens) */
+    .a-layout { display: grid; grid-template-columns: 1.05fr 1fr; gap: 12px; padding: 12px 14px; width: 100%; flex: 1; min-height: 0; align-items: center; }
+    .a-w { padding: 1px 3px; border-radius: 5px; transition: all 0.2s; }
+    .a-q { background: rgba(253, 224, 71, 0.25); box-shadow: 0 0 0 1px rgba(253, 224, 71, 0.85); color: var(--text-strong); font-weight: 700; }
+    .a-hit { background: rgba(56, 189, 248, 0.28); color: #f8fafc; font-weight: 700; }
+    @media (max-width: 900px) { .a-layout { grid-template-columns: 1fr; overflow-y: auto; } }
+    /* sentence layers */
+    .sx-para { font-size: 15.5px; line-height: 2.2; letter-spacing: 0.01em; color: var(--text); }
+    .sx-w { padding: 1px 2px; border-radius: 5px; transition: background 0.3s, box-shadow 0.3s; }
+    /* training ④ cross-entropy */
+    .d4-wrap { display: grid; grid-template-columns: 1fr 1.1fr; gap: 12px; padding: 12px 14px; width: 100%; flex: 1; min-height: 0; }
+    .d4-flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; }
+    .d4-chip { padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface-2); font-family: ui-monospace, monospace; font-size: 13px; }
+    .d4-circ { width: 34px; height: 34px; border-radius: 50%; border: 2.5px solid var(--cyan); display: inline-flex; align-items: center; justify-content: center; font-family: ui-monospace, monospace; font-weight: 800; color: var(--cyan); }
+    .d4-sq { width: 34px; height: 34px; border-radius: 8px; border: 2.5px solid var(--violet); display: inline-flex; align-items: center; justify-content: center; font-family: ui-monospace, monospace; font-weight: 800; color: var(--violet); }
+    .d4-arr { color: var(--muted); }
+    .d4-row { display: grid; grid-template-columns: 62px 1fr 44px; align-items: center; gap: 8px; font-size: 12.5px; }
+    .d4-word { font-family: ui-monospace, monospace; font-weight: 700; }
+    .d4-bar-bg { height: 12px; background: rgba(148, 163, 184, 0.16); border-radius: 99px; overflow: hidden; }
+    .d4-bar-fill { height: 100%; border-radius: 99px; transition: width 0.45s ease, background 0.3s ease; }
+    .d4-pct { text-align: right; }
+    @media (max-width: 900px) { .d4-wrap { grid-template-columns: 1fr; overflow-y: auto; } }
+
     /* n0: single neuron circle (weight) + square (bias) */
     .n0-body { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 12px 18px; overflow: auto; }
     .n0-diagram { position: relative; display: flex; align-items: center; justify-content: center; padding: 6px 10px; }
@@ -678,15 +701,15 @@
        ========================================================================= */
     const CHAPTERS = [
       { id: 0, label: '第0章 抽象的力量', color: '#f59e0b', start: 0, end: 1 },
-      { id: 1, label: '第1章 语言模型与扩散', color: '#38bdf8', start: 2, end: 23 },
-      { id: 2, label: '第2章 训练与工具调用', color: '#10b981', start: 24, end: 32 },
-      { id: 3, label: '第3章 智能体、推理与GPU', color: '#a78bfa', start: 33, end: 39 }
+      { id: 1, label: '第1章 语言模型与扩散', color: '#38bdf8', start: 2, end: 18 },
+      { id: 2, label: '第2章 训练与工具调用', color: '#10b981', start: 19, end: 30 },
+      { id: 3, label: '第3章 智能体、推理与GPU', color: '#a78bfa', start: 31, end: 37 }
     ];
 
     const MORPH_JUMPS = {
       '0->1': { label: '★ 封装：电子管缩入逻辑门模块', sel: '#s2-shining-slot' },
       '1->2': { label: '★ 抽象完成 · 进入第 1 章：分词器' },
-      '32->33': { label: '★ 模型已能调用工具 · 跃迁至自主智能体' }
+      '30->31': { label: '★ 模型已能调用工具 · 跃迁至自主智能体' }
     };
 
     const TOK_PALETTE = [
@@ -1254,6 +1277,336 @@
             </div>
           </div>`,
           onEnter: () => n2Init()
+        },
+        {
+          title: '训练基础 ④ · 从线性回归到语言模型：损失变成交叉熵',
+          html: `<div class="slide-heading">
+            <h1>训练基础 ④ · 从线性回归到语言模型：x 变成词，损失变成交叉熵</h1>
+            <span class="slide-caption">同一套「前向 → 损失 → 反向 → 更新」：x 从数字变成一串词，输出从 ŷ 变成词表上的概率分布，损失从 (y − ŷ)² 变成 −log P(正确的下一个词)</span>
+          </div>
+          <div class="stage">
+            <div class="stage-top-bar">
+              <button class="btn btn-cyan solid" id="d4-btn" onclick="d4Toggle()">▶ 训练后：看概率和损失怎么变</button>
+              <span class="pill p-amber" id="d4-phase">训练前 · 模型还没学会，猜得很差</span>
+            </div>
+            <div class="d4-wrap">
+              <div class="panel" style="gap:10px; justify-content:center;">
+                <span class="pill p-cyan" style="width:fit-content;">以前 · 线性回归</span>
+                <div class="d4-flow">
+                  <span class="d4-chip">x = 2</span><span class="d4-arr">→</span>
+                  <span class="d4-circ">w</span><span class="d4-arr">→</span>
+                  <span class="d4-sq">b</span><span class="d4-arr">→</span>
+                  <span class="d4-chip" style="color:var(--emerald);">ŷ = 1.0</span>
+                </div>
+                <div class="code-mini" style="font-size:12px; text-align:center; border-color:var(--cyan);">输入 1 个数字 → 输出 1 个数字<br>损失 = (y − ŷ)² —— 罚「数字差了多少」</div>
+              </div>
+              <div class="panel" style="gap:10px; justify-content:center;">
+                <span class="pill p-amber" style="width:fit-content;">现在 · 预测下一个词</span>
+                <div class="d4-flow">
+                  <span class="d4-chip">the</span><span class="d4-chip">cat</span><span class="d4-chip">sat</span><span class="d4-chip">on</span><span class="d4-chip">the</span>
+                  <span class="d4-arr">→</span><span class="d4-chip" style="border-color:var(--amber); color:var(--amber);">模型</span><span class="d4-arr">→</span>
+                  <span class="d4-chip" style="color:var(--amber);">?</span>
+                </div>
+                <div id="d4-bars" style="display:flex; flex-direction:column; gap:6px;"></div>
+                <div class="code-mini" id="d4-loss" style="font-size:12.5px; text-align:center; border-color:var(--amber);"></div>
+              </div>
+            </div>
+            <div class="stage-bar">
+              <span class="pill p-cyan">同一个神经元：x → [数学] → 概率</span>
+              <span style="font-size:11.5px; color:var(--muted);">w、b 从 2 个数字变成几十亿个参数 —— 但「前向 → 损失 → 反向 → 更新」完全一样</span>
+            </div>
+          </div>`,
+          onEnter: () => d4Render()
+        }
+      ];
+    }
+
+    // --- X0: realistic attention heatmap of a 56-token sequence ---
+    const A_TEXT = 'the cat sat on the mat and the dog sat on the log and then the cat saw the dog and the dog saw the cat and they became friends and played in the park every day until the sun went down and the moon came up and the stars began to shine in the sky';
+    let aState = { toks: null, A: null, sel: 16 };
+    function aBuild() {
+      if (aState.A) return;
+      const toks = A_TEXT.split(' ');
+      const n = toks.length;
+      const A = [];
+      for (let i = 0; i < n; i++) {
+        const row = new Array(n).fill(0);
+        for (let j = 0; j <= i; j++) {
+          let s = 0;
+          if (j === i) s += 2.2;
+          if (j === i - 1) s += 2.6;
+          s += 1.7 * Math.exp(-(i - j) / 4.5);
+          for (let k = 1; k < i - 1; k++) { if (toks[k] === toks[i] && j === k + 1) s += 3.2; }
+          if (j === 0) s += 1.3;
+          if (s < 0.02) s = 0.02 * Math.exp(-(i - j) / 30);
+          row[j] = s;
+        }
+        let mx = -1e9;
+        for (let j = 0; j <= i; j++) mx = Math.max(mx, row[j]);
+        let sum = 0;
+        for (let j = 0; j <= i; j++) { row[j] = Math.exp(row[j] - mx); sum += row[j]; }
+        for (let j = 0; j <= i; j++) row[j] /= sum;
+        A.push(row);
+      }
+      aState.toks = toks; aState.A = A;
+    }
+    function aColor(t) {
+      const c0 = [9, 14, 28], c1 = [56, 189, 248], c2 = [253, 224, 71];
+      let a, b, f;
+      if (t < 0.6) { a = c0; b = c1; f = t / 0.6; } else { a = c1; b = c2; f = (t - 0.6) / 0.4; }
+      return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * f) + ',' + Math.round(a[1] + (b[1] - a[1]) * f) + ',' + Math.round(a[2] + (b[2] - a[2]) * f) + ')';
+    }
+    function aUpdateDetail() {
+      aBuild();
+      const toks = aState.toks, A = aState.A, sel = aState.sel;
+      const row = A[sel];
+      const tops = [];
+      for (let j = 0; j <= sel; j++) tops.push({ j: j, w: row[j] });
+      tops.sort(function (a, b) { return b.w - a.w; });
+      const top3 = tops.slice(0, 3);
+      const det = document.getElementById('a-detail');
+      if (det) {
+        det.innerHTML = '<b style="color:var(--amber);">第 ' + (sel + 1) + ' 个词「' + toks[sel] + '」在看谁？</b><br>' +
+          top3.map(function (t) { return '位置 ' + (t.j + 1) + ' 「' + toks[t.j] + '」 — <b style="color:var(--cyan);">' + (t.w * 100).toFixed(0) + '%</b>'; }).join('<br>') +
+          '<br><span style="color:var(--muted);">越靠近对角线的亮点 = 注意力集中在附近的词；左侧远处的亮点 = 回头看远处相关的上下文（比如前面出现过的同一个词后面跟的词）。</span>';
+      }
+      const textEl = document.getElementById('a-text');
+      if (textEl) {
+        const topIdx = {};
+        top3.forEach(function (t) { topIdx[t.j] = 1; });
+        textEl.innerHTML = toks.map(function (t, i) {
+          let cls = 'a-w';
+          if (i === sel) cls += ' a-q';
+          if (topIdx[i]) cls += ' a-hit';
+          return '<span class="' + cls + '">' + t + '</span>';
+        }).join(' ');
+      }
+      const pill = document.getElementById('a-pill');
+      if (pill) pill.textContent = '56 个词 × 56 个词 · 当前行：第 ' + (sel + 1) + ' 个词「' + toks[sel] + '」';
+    }
+    function aDraw() {
+      aBuild();
+      const cv = document.getElementById('a-canvas');
+      if (!cv) return;
+      const toks = aState.toks, A = aState.A, n = toks.length;
+      const ctx = cv.getContext('2d');
+      const W = cv.width, H = cv.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#0a1020'; ctx.fillRect(0, 0, W, H);
+      const pad = 8;
+      const size = (Math.min(W, H) - pad * 2) / n;
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          const w = A[i][j] || 0;
+          if (w > 0) {
+            const t = Math.pow(Math.min(1, w / 0.55), 0.5);
+            ctx.fillStyle = aColor(t);
+            ctx.fillRect(pad + j * size, pad + i * size, Math.ceil(size), Math.ceil(size));
+          }
+        }
+      }
+      const sel = aState.sel;
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.6;
+      ctx.strokeRect(pad - 1, pad + sel * size - 1, n * size + 2, size + 2);
+      aUpdateDetail();
+    }
+    function aPick(i) {
+      aBuild();
+      const n = aState.toks.length;
+      aState.sel = Math.max(0, Math.min(n - 1, i));
+      aDraw();
+    }
+    function aCanvasClick(ev) {
+      const cv = document.getElementById('a-canvas');
+      if (!cv) return;
+      const r = cv.getBoundingClientRect();
+      const y = (ev.clientY - r.top) * (cv.height / r.height);
+      aBuild();
+      const n = aState.toks.length;
+      const size = (Math.min(cv.width, cv.height) - 16) / n;
+      const i = Math.floor((y - 8) / size);
+      if (i >= 0 && i < n) aPick(i);
+    }
+
+    // --- X2: sentence layers — deeper layers focus on more abstract things ---
+    const SX_TEXT = 'Once there was a little girl named Lily who lived in a small house near a big forest. Every morning she walked to school with her friend Tom. They liked to talk about the animals they saw on the way. One day they found a tiny cat hiding under a bridge. It was cold and hungry, so Lily decided to take it home.';
+    const SX_TOKS = SX_TEXT.split(' ');
+    const SX_LAYERS = [
+      { n: '第 1–4 层（底层 · 局部）', col: '#38bdf8', d: '只看紧挨着的词：little girl、small house、big forest、cold and hungry……',
+        phrases: ['little girl', 'small house', 'big forest', 'Every morning', 'friend Tom', 'One day', 'tiny cat', 'a bridge', 'cold and hungry', 'take it home'] },
+      { n: '第 10–16 层（中低层 · 短语结构）', col: '#a78bfa', d: '把零散的词拼成完整短语：a little girl、walked to school with her friend Tom、talk about the animals they saw……',
+        phrases: ['a little girl', 'a small house near a big forest', 'walked to school with her friend Tom', 'talk about the animals they saw', 'on the way', 'One day they found', 'decided to take it home'] },
+      { n: '第 22–28 层（中高层 · 指代消解）', col: '#f59e0b', d: '代词要找回它指的人/物：she / her → Lily；They / they → Lily 和 Tom；It / it → cat。',
+        groups: [[7, 20, 25, 57], [27, 28, 35, 42], [46, 51, 61]] },
+      { n: '第 32 层（顶层 · 全局语义）', col: '#10b981', d: '整段话收束成一个意思：一个叫 Lily 的小女孩和朋友在上学路上发现了一只又冷又饿的小猫，并决定把它带回家。', whole: true }
+    ];
+    function sxLocate(phrase) {
+      const parts = phrase.split(' ');
+      const out = [];
+      const clean = function (s) { return s.replace(/[.,!?;:]/g, ''); };
+      for (let i = 0; i + parts.length <= SX_TOKS.length; i++) {
+        let ok = true;
+        for (let k = 0; k < parts.length; k++) { if (clean(SX_TOKS[i + k]) !== clean(parts[k])) { ok = false; break; } }
+        if (ok) out.push(i);
+      }
+      return out;
+    }
+    function sxHighlightSet(layerIdx) {
+      const L = SX_LAYERS[layerIdx];
+      const set = new Map();
+      if (L.phrases) {
+        L.phrases.forEach(function (ph) {
+          const len = ph.split(' ').length;
+          sxLocate(ph).forEach(function (st) { for (let k = 0; k < len; k++) set.set(st + k, L.col); });
+        });
+      }
+      if (L.groups) {
+        const cols = ['#38bdf8', '#a78bfa', '#f59e0b'];
+        L.groups.forEach(function (g, gi) { g.forEach(function (i) { set.set(i, cols[gi % cols.length]); }); });
+      }
+      if (L.whole) { for (let i = 0; i < SX_TOKS.length; i++) set.set(i, L.col); }
+      return set;
+    }
+    let sxCur = 0, sxTimer = null;
+    function sxSetLayer(i) { clearInterval(sxTimer); sxCur = i; sxRender(); }
+    function sxRender() {
+      const tower = document.getElementById('sx-tower');
+      if (!tower) return;
+      tower.innerHTML = SX_LAYERS.map(function (l, i) {
+        return '<button class="btn ' + (i === sxCur ? 'active' : '') + '" style="width:100%; padding:11px 14px; border-radius:11px; justify-content:space-between; border-color:' + l.col + ';" onclick="sxSetLayer(' + i + ')">' +
+          '<span>' + l.n + '</span><span class="mono" style="font-size:10.5px;">Layer ' + [4, 16, 28, 32][i] + '</span></button>';
+      }).join('');
+      const info = document.getElementById('sx-info');
+      if (info) info.innerHTML = '<b style="color:' + SX_LAYERS[sxCur].col + ';">' + SX_LAYERS[sxCur].n + '</b>\n' + SX_LAYERS[sxCur].d;
+      const hl = sxHighlightSet(sxCur);
+      const para = document.getElementById('sx-para');
+      if (para) {
+        para.innerHTML = SX_TOKS.map(function (t, i) {
+          const c = hl.get(i);
+          if (!c) return '<span class="sx-w">' + t + '</span>';
+          return '<span class="sx-w sx-hl" style="background:' + c + '33; box-shadow:0 0 0 1px ' + c + '88; color:var(--text-strong);">' + t + '</span>';
+        }).join(' ');
+      }
+      const badge = document.getElementById('sx-badge');
+      if (badge) badge.textContent = '当前焦点：' + SX_LAYERS[sxCur].n.replace(/^第[^（]*（/, '').replace('）', '');
+    }
+    function sxScan() {
+      clearInterval(sxTimer);
+      sxCur = 0; sxRender();
+      sxTimer = setInterval(function () {
+        const el = document.getElementById('sx-para');
+        if (!el || !el.closest('.slide.active') || sxCur >= SX_LAYERS.length - 1) { clearInterval(sxTimer); return; }
+        sxCur++; sxRender();
+      }, 1500);
+    }
+
+    // --- N3: linear regression → next-word prediction / cross-entropy ---
+    let d4 = { phase: 0 };
+    const D4_CANDS = ['mat', 'floor', 'table', 'sofa', 'cat'];
+    const D4_PROBS = [
+      [0.04, 0.18, 0.22, 0.10, 0.08],
+      [0.62, 0.08, 0.09, 0.05, 0.03]
+    ];
+    function d4Render() {
+      const box = document.getElementById('d4-bars');
+      if (!box) return;
+      const ps = D4_PROBS[d4.phase];
+      const pMat = ps[0];
+      box.innerHTML = D4_CANDS.map(function (w, i) {
+        const p = ps[i];
+        const corr = i === 0;
+        return '<div class="d4-row">' +
+          '<span class="d4-word" style="color:' + (corr ? 'var(--amber)' : 'var(--text)') + ';">' + w + (corr ? ' ✔' : '') + '</span>' +
+          '<div class="d4-bar-bg"><div class="d4-bar-fill" style="width:' + Math.round(p * 100) + '%; background:' + (corr ? 'var(--amber)' : 'var(--cyan)') + ';"></div></div>' +
+          '<span class="mono d4-pct" style="color:' + (corr ? 'var(--amber)' : 'var(--muted)') + ';">' + Math.round(p * 100) + '%</span></div>';
+      }).join('');
+      const loss = -Math.log(pMat);
+      const l = document.getElementById('d4-loss');
+      if (l) l.innerHTML = '正确的下一个词是 <b style="color:var(--amber);">mat</b>：损失 = −log P(mat) = −log(' + pMat.toFixed(2) + ') = <b style="color:' + (d4.phase ? 'var(--emerald)' : 'var(--rose)') + ';">' + loss.toFixed(2) + '</b>';
+      const b = document.getElementById('d4-btn');
+      if (b) b.textContent = d4.phase ? '◀ 回到「训练前」' : '▶ 训练后：看概率和损失怎么变';
+      const ph = document.getElementById('d4-phase');
+      if (ph) ph.textContent = d4.phase ? '训练后 ✓ 正确的词概率变高、损失变小' : '训练前 · 模型还没学会，猜得很差';
+    }
+    function d4Toggle() { d4.phase = d4.phase ? 0 : 1; d4Render(); }
+    function buildExtraSlides() {
+      return [
+        {
+          title: '🫧 真实注意力热力图 · 56 个词的序列',
+          html: `<div class="slide-heading">
+            <h1>真实注意力热力图：一个 56 个词的序列里，每个词在 attend 谁？</h1>
+            <span class="slide-caption">每一行 = 一个词（它在看谁），每一列 = 被它看的词。越亮 = 注意力权重越大。点热力图任意一行（或下面按钮）看细节。</span>
+          </div>
+          <div class="stage">
+            <div class="stage-top-bar">
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-cyan solid" onclick="aPick(16)">看「cat」(第 17 个词)</button>
+                <button class="btn" onclick="aPick(25)">看「cat」(第 26 个词)</button>
+                <button class="btn" onclick="aPick(55)">看最后一个词「sky」</button>
+              </div>
+              <span class="pill p-cyan" id="a-pill">行 = 谁在看 · 列 = 被看的词</span>
+            </div>
+            <div class="a-layout">
+              <div class="panel" style="gap:6px; justify-content:center; align-items:center;">
+                <canvas id="a-canvas" width="560" height="560" onclick="aCanvasClick(event)" style="width:auto; max-width:100%; max-height:60vh; border-radius:10px; cursor:pointer;"></canvas>
+                <div style="font-size:11px; color:var(--muted);">颜色从深蓝 → 青 → 黄：越亮 = 注意力越强 · 右上三角全黑 = 因果掩码（不能看未来）</div>
+              </div>
+              <div class="panel" style="gap:10px; justify-content:center;">
+                <div class="code-mini" id="a-detail" style="font-size:12px; line-height:1.8; border-color:var(--amber);"></div>
+                <div id="a-text" style="font-size:13px; line-height:2.0; color:var(--text);"></div>
+              </div>
+            </div>
+          </div>`,
+          onEnter: () => aDraw()
+        },
+        {
+          title: '🔗 交互式 3D LLM 解剖 · bbycroft.net/llm',
+          html: `<div class="slide-heading">
+            <h1>🔗 交互式 3D 大模型解剖 — bbycroft.net/llm</h1>
+            <span class="slide-caption">Brendan Bycroft 做的 3D 可视化：把一个真实的小型 GPT 模型从 token、embedding、attention 到输出一层层「拆开」给你看（英文界面 · 拖动旋转 · 点击任意方块看细节）</span>
+          </div>
+          <div class="stage">
+            <div class="stage-top-bar">
+              <span class="pill p-cyan">外部链接 · 推荐在新标签页打开</span>
+              <a class="btn btn-amber solid" href="https://bbycroft.net/llm" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">在新标签打开 bbycroft.net/llm ↗</a>
+            </div>
+            <div style="flex:1; min-height:0; padding:10px 14px; display:flex; flex-direction:column; gap:6px;">
+              <iframe id="bby-frame" data-src="https://bbycroft.net/llm" title="LLM Visualization by Brendan Bycroft" style="flex:1; width:100%; min-height:0; border:1px solid var(--border-strong); border-radius:12px; background:#0b1020;" allowfullscreen></iframe>
+              <div style="font-size:11.5px; color:var(--muted); text-align:center;">如果嵌入的页面加载不出来（或太卡），点右上角按钮在新标签页打开。</div>
+            </div>
+          </div>`,
+          onEnter: () => { const f = document.getElementById('bby-frame'); if (f && !f.src) f.src = f.dataset.src; }
+        },
+        {
+          title: '多层特征堆叠 · 句子版：越深的层看什么？',
+          html: `<div class="slide-heading">
+            <h1>多层堆叠 · 句子版：越深的层，关注的东西越抽象</h1>
+            <span class="slide-caption">右边是一整段话。点击左侧任意层，看这一层「聚焦」在哪些词上：底层看相邻的词，深层看指代和整段意思</span>
+          </div>
+          <div class="stage">
+            <div class="split-2">
+              <div class="panel" style="justify-content:center; gap:10px;">
+                <div id="sx-tower" style="display:flex; flex-direction:column-reverse; gap:8px; width:100%;"></div>
+                <div id="sx-info" class="code-mini" style="font-size:12px; border-color:var(--amber); white-space:pre-line;"></div>
+                <div class="code-mini" style="font-size:12px; border-color:var(--violet); color:var(--text);">
+                  <b style="color:var(--violet);">🔁 和上一页的猫猫图对照：</b>底层抓「局部特征」→ 中层抓「短语/搭配」→ 高层抓「指代/逻辑」→ 顶层抓「整段语义」。
+                </div>
+              </div>
+              <div class="panel" style="align-items:stretch; justify-content:center; gap:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span id="sx-badge" class="pill p-emerald">当前焦点</span>
+                  <span style="font-size:11px; color:var(--muted);">彩色底纹 = 这一层聚焦的词</span>
+                </div>
+                <div id="sx-para" class="sx-para"></div>
+                <div class="code-mini" style="font-size:11.5px; border-color:var(--emerald);">同一段话，不同层「看到」的东西不一样：底层是零碎的字词，越往上越抽象、越接近整段的意思。</div>
+              </div>
+            </div>
+            <div class="stage-bar">
+              <button class="btn btn-cyan solid" onclick="sxScan()">▶ 逐层扫描</button>
+              <span style="font-size:12px; color:var(--muted);">从第 1 层到第 32 层：局部 → 短语 → 指代 → 全局语义</span>
+            </div>
+          </div>`,
+          onEnter: () => sxRender()
         }
       ];
     }
@@ -2461,16 +2814,15 @@
       // 6 多头, 7 低秩, 8 交叉注意力, 9 MLP, 10 向量堆叠, 11 全景流程, 12 简化流程, 13 线性回归, 14 Softmax, 15 3D 损失曲面
       const __OLD = SLIDES.splice(0);
       const __NEW = buildTrainingSlides();
+      const __EXTRA = buildExtraSlides();
       const __ORDER = [
-        'O0', 'O1', 'O2', 'C0', 'C16', 'O8', 'O3', 'O4',
-        'N0', 'N1', 'N2', 'C15',
-        'O5', 'C1', 'C2', 'C3', 'C4',
-        'O6', 'C9', 'C10', 'O7', 'O9', 'O10', 'O11',
-        'O12', 'O13', 'C14',
-        'O14', 'O15', 'O16', 'O17', 'O18', 'O19',
+        'O0', 'O1', 'O2', 'C0', 'C16', 'O8', 'O3', 'O4', 'O5', 'C1', 'C4', 'X0',
+        'O6', 'X1', 'X2', 'O7', 'O9', 'O10', 'O11', 'O12',
+        'N0', 'N1', 'N2', 'C15', 'N3', 'O14',
+        'O15', 'O16', 'O17', 'O18', 'O19',
         'O20', 'O21', 'O22', 'O23', 'O24', 'O25', 'O26'
       ];
-      __ORDER.forEach(tok => SLIDES.push(tok[0] === 'O' ? __OLD[+tok.slice(1)] : tok[0] === 'N' ? __NEW[+tok.slice(1)] : __CLIPS[+tok.slice(1)]));
+      __ORDER.forEach(tok => SLIDES.push(tok[0] === 'O' ? __OLD[+tok.slice(1)] : tok[0] === 'N' ? __NEW[+tok.slice(1)] : tok[0] === 'X' ? __EXTRA[+tok.slice(1)] : __CLIPS[+tok.slice(1)]));
     }
     // --- SLIDE 6 (idx 5): 3BLUE1BROWN ATTENTION — SENTENCE → NUMBERS → TABLE → MASK ---
     const M3B_TOKS = ['毛茸茸', '蓝色', '生物', '漫步', '翠绿', '森林'];
@@ -2518,7 +2870,7 @@
       const dwell = [1900, 2700, 2400, 2900, 2500, 3200];
       m3bStep = 0; m3bAnimate = true; m3bRender();
       const next = () => {
-        if (current !== 12 || m3bStep >= 5) return;
+        if (current !== 8 || m3bStep >= 5) return;
         m3bStep++; m3bAnimate = true; m3bRender();
         m3bTimer = setTimeout(next, dwell[m3bStep]);
       };
@@ -2747,7 +3099,7 @@
     function runS8Forward() {
       clearInterval(s8Timer); let i = 0; s8Sel = 0; renderS8();
       s8Timer = setInterval(() => {
-        if (current !== 17) { clearInterval(s8Timer); return; }
+        if (current !== 12) { clearInterval(s8Timer); return; }
         i++; s8Sel = i; renderS8();
         if (i >= 3) clearInterval(s8Timer);
       }, 650);
@@ -3819,7 +4171,7 @@
       clearInterval(s6Timer);
       const ws = S6_SENTS[s6Idx].words; let i = 0;
       s6Timer = setInterval(() => {
-        if (current !== 12) { clearInterval(s6Timer); return; }
+        if (current !== 8) { clearInterval(s6Timer); return; }
         s6Word = i % ws.length; renderS6(); i++;
         if (i >= ws.length) { clearInterval(s6Timer); s6Word = S6_SENTS[s6Idx].def; renderS6(); }
       }, 420);
@@ -3964,7 +4316,7 @@
       const box = document.getElementById('s12-ar'), c = document.getElementById('c-s12');
       box.innerHTML = ''; let step = 0;
       s12T = setInterval(() => {
-        if (current !== 21) { clearInterval(s12T); return; }
+        if (current !== 16) { clearInterval(s12T); return; }
         if (step < words.length) box.innerHTML += `<span class="pill p-cyan" style="font-size:15px;">${words[step]}</span>`;
         renderDiffArt(c, 0, Math.min(1, (step + 1) / words.length));
         step++; if (step >= words.length) clearInterval(s12T);
@@ -3984,7 +4336,7 @@
       clearInterval(s13T);
       let t = forward ? 0 : 1000;
       s13T = setInterval(() => {
-        if (current !== 22) { clearInterval(s13T); return; }
+        if (current !== 17) { clearInterval(s13T); return; }
         t = forward ? Math.min(1000, t + 50) : Math.max(0, t - 50);
         document.getElementById('s13-r').value = t; drawS13();
         if ((forward && t >= 1000) || (!forward && t <= 0)) clearInterval(s13T);
@@ -4021,7 +4373,7 @@
       clearInterval(s14Timer);
       if (s14Step >= 6) { s14Step = 0; renderS14(); }
       const runOne = () => {
-        if (current !== 23 || s14Step >= 6) { clearInterval(s14Timer); return; }
+        if (current !== 18 || s14Step >= 6) { clearInterval(s14Timer); return; }
         stepS14();
       };
       runOne();
@@ -4471,7 +4823,7 @@
     function s27AutoPlay() {
       clearInterval(s27Timer); s27Cur = 1; renderS27();
       s27Timer = setInterval(() => {
-        if (current !== 34 || s27Cur >= 5) { clearInterval(s27Timer); return; }
+        if (current !== 32 || s27Cur >= 5) { clearInterval(s27Timer); return; }
         s27Cur++; renderS27();
       }, 900);
     }
@@ -4529,7 +4881,7 @@
       if (maIdx >= MA_BASE_MSGS.length) maReset();
       maStep();
       maTimer = setInterval(() => {
-        if (current !== 35 || maIdx >= MA_BASE_MSGS.length) { clearInterval(maTimer); return; }
+        if (current !== 33 || maIdx >= MA_BASE_MSGS.length) { clearInterval(maTimer); return; }
         maStep();
       }, 950);
     }
@@ -4669,7 +5021,7 @@
     function krAutoPlay() {
       clearInterval(krTimer); krCur = 0; krRender();
       krTimer = setInterval(() => {
-        if (current !== 38) { clearInterval(krTimer); return; }
+        if (current !== 36) { clearInterval(krTimer); return; }
         krCur = (krCur + 1) % KR_LINES.length; krRender();
       }, 1050);
     }
@@ -4695,8 +5047,8 @@
     // --- SLIDE 27 (idx 26): 7-LAYER LADDER, QUIZ & REFERENCES (UPDATED JUMP INDICES) ---
     const S32_LAD = [
       { n: '01 真空电子管', go: 0 }, { n: '02 逻辑门与芯片', go: 1 }, { n: '03 分词器与词表', go: 2 },
-      { n: '04 3B1B 自注意力与堆叠', go: 12 }, { n: '05 训练与 Scaling Laws', go: 27 },
-      { n: '06 工具调用与自主智能体', go: 33 }, { n: '07 GPU 推理与 Triton 算子', go: 37 }
+      { n: '04 3B1B 自注意力与堆叠', go: 8 }, { n: '05 训练与 Scaling Laws', go: 25 },
+      { n: '06 工具调用与自主智能体', go: 31 }, { n: '07 GPU 推理与 Triton 算子', go: 35 }
     ];
     let s32Lit = -1;
     function renderS32Ladder() {

@@ -1303,7 +1303,7 @@
               <div class="panel" style="gap:10px; justify-content:center;">
                 <span class="pill p-amber" style="width:fit-content;">现在 · 预测下一个词</span>
                 <div class="d4-flow">
-                  <span class="d4-chip">the</span><span class="d4-chip">cat</span><span class="d4-chip">sat</span><span class="d4-chip">on</span><span class="d4-chip">the</span>
+                  <span class="d4-chip">今天</span><span class="d4-chip">早上</span><span class="d4-chip">我</span><span class="d4-chip">喝</span><span class="d4-chip">了</span><span class="d4-chip">一杯</span>
                   <span class="d4-arr">→</span><span class="d4-chip" style="border-color:var(--amber); color:var(--amber);">模型</span><span class="d4-arr">→</span>
                   <span class="d4-chip" style="color:var(--amber);">?</span>
                 </div>
@@ -1322,8 +1322,8 @@
     }
 
     // --- X0: realistic attention heatmap of a 56-token sequence ---
-    const A_TEXT = 'the cat sat on the mat and the dog sat on the log and then the cat saw the dog and the dog saw the cat and they became friends and played in the park every day until the sun went down and the moon came up and the stars began to shine in the sky';
-    let aState = { toks: null, A: null, sel: 16 };
+    const A_TEXT = '从前 有 一只 小猫 它 住 在 一 间 小 房子 里 每天 早上 小猫 都 会 去 河边 散步 有 一 天 小猫 在 河边 遇到 了 一只 小狗 小猫 对 小狗 说 我们 一起 玩 吧 小狗 说 好 呀 于是 小猫 和 小狗 就 一起 在 草地 上 玩 了 一 整天 天 黑 了 小猫 和 小狗 才 依依不舍 地 回家 了';
+    let aState = { toks: null, A: null, sel: 23 };
     function aBuild() {
       if (aState.A) return;
       const toks = A_TEXT.split(' ');
@@ -1382,7 +1382,7 @@
         }).join(' ');
       }
       const pill = document.getElementById('a-pill');
-      if (pill) pill.textContent = '56 个词 × 56 个词 · 当前行：第 ' + (sel + 1) + ' 个词「' + toks[sel] + '」';
+      if (pill) pill.textContent = toks.length + ' 个词 × ' + toks.length + ' 个词 · 当前行：第 ' + (sel + 1) + ' 个词「' + toks[sel] + '」';
     }
     function aDraw() {
       aBuild();
@@ -1429,16 +1429,16 @@
     }
 
     // --- X2: sentence layers — deeper layers focus on more abstract things ---
-    const SX_TEXT = 'Once there was a little girl named Lily who lived in a small house near a big forest. Every morning she walked to school with her friend Tom. They liked to talk about the animals they saw on the way. One day they found a tiny cat hiding under a bridge. It was cold and hungry, so Lily decided to take it home.';
+    const SX_TEXT = '从前 有 一个 叫 小丽 的 小女孩 她 住 在 一 间 小 房子 里 房子 旁边 是 一 片 大 森林 每天 早上 她 都 和 好朋友 小明 一起 走路 去 学校 他们 喜欢 聊 路上 看见 的 小动物 有 一 天 他们 在 桥 下 发现 了 一 只 又 小 又 冷 的 小猫 它 饿 得 直 叫 于是 小丽 决定 把 它 带 回家';
     const SX_TOKS = SX_TEXT.split(' ');
     const SX_LAYERS = [
-      { n: '第 1–4 层（底层 · 局部）', col: '#38bdf8', d: '只看紧挨着的词：little girl、small house、big forest、cold and hungry……',
-        phrases: ['little girl', 'small house', 'big forest', 'Every morning', 'friend Tom', 'One day', 'tiny cat', 'a bridge', 'cold and hungry', 'take it home'] },
-      { n: '第 10–16 层（中低层 · 短语结构）', col: '#a78bfa', d: '把零散的词拼成完整短语：a little girl、walked to school with her friend Tom、talk about the animals they saw……',
-        phrases: ['a little girl', 'a small house near a big forest', 'walked to school with her friend Tom', 'talk about the animals they saw', 'on the way', 'One day they found', 'decided to take it home'] },
-      { n: '第 22–28 层（中高层 · 指代消解）', col: '#f59e0b', d: '代词要找回它指的人/物：she / her → Lily；They / they → Lily 和 Tom；It / it → cat。',
-        groups: [[7, 20, 25, 57], [27, 28, 35, 42], [46, 51, 61]] },
-      { n: '第 32 层（顶层 · 全局语义）', col: '#10b981', d: '整段话收束成一个意思：一个叫 Lily 的小女孩和朋友在上学路上发现了一只又冷又饿的小猫，并决定把它带回家。', whole: true }
+      { n: '第 1–4 层（底层 · 局部）', col: '#38bdf8', d: '只看紧挨着的词：小 房子、每天 早上、好朋友 小明、又 小 又 冷、带 回家……',
+        phrases: ['小 房子', '每天 早上', '好朋友 小明', '走路 去 学校', '有 一 天', '一 只', '又 小 又 冷', '带 回家'] },
+      { n: '第 10–16 层（中低层 · 短语结构）', col: '#a78bfa', d: '把零散的词拼成完整短语：一个叫小丽的小女孩、和好朋友小明一起走路去学校、在桥下发现了一只又小又冷的小猫……',
+        phrases: ['一个 叫 小丽 的 小女孩', '住 在 一 间 小 房子 里', '房子 旁边 是 一 片 大 森林', '和 好朋友 小明 一起 走路 去 学校', '喜欢 聊 路上 看见 的 小动物', '在 桥 下 发现 了 一 只 又 小 又 冷 的 小猫', '决定 把 它 带 回家'] },
+      { n: '第 22–28 层（中高层 · 指代消解）', col: '#f59e0b', d: '代词要找回它指的人/物：她 → 小丽；他们 → 小丽 和 小明；它 → 小猫。',
+        groups: [[4, 7, 24, 63], [28, 33, 43], [56, 57, 66]] },
+      { n: '第 32 层（顶层 · 全局语义）', col: '#10b981', d: '整段话收束成一个意思：小丽每天和小明一起去上学，一天他们在桥下发现了一只又冷又饿的小猫，决定把它带回家。', whole: true }
     ];
     function sxLocate(phrase) {
       const parts = phrase.split(' ');
@@ -1502,7 +1502,7 @@
 
     // --- N3: linear regression → next-word prediction / cross-entropy ---
     let d4 = { phase: 0 };
-    const D4_CANDS = ['mat', 'floor', 'table', 'sofa', 'cat'];
+    const D4_CANDS = ['冰美式', '奶茶', '咖啡', '可乐', '牛奶'];
     const D4_PROBS = [
       [0.04, 0.18, 0.22, 0.10, 0.08],
       [0.62, 0.08, 0.09, 0.05, 0.03]
@@ -1522,7 +1522,7 @@
       }).join('');
       const loss = -Math.log(pMat);
       const l = document.getElementById('d4-loss');
-      if (l) l.innerHTML = '正确的下一个词是 <b style="color:var(--amber);">mat</b>：损失 = −log P(mat) = −log(' + pMat.toFixed(2) + ') = <b style="color:' + (d4.phase ? 'var(--emerald)' : 'var(--rose)') + ';">' + loss.toFixed(2) + '</b>';
+      if (l) l.innerHTML = '正确的下一个词是 <b style="color:var(--amber);">' + D4_CANDS[0] + '</b>：损失 = −log P(' + D4_CANDS[0] + ') = −log(' + pMat.toFixed(2) + ') = <b style="color:' + (d4.phase ? 'var(--emerald)' : 'var(--rose)') + ';">' + loss.toFixed(2) + '</b>';
       const b = document.getElementById('d4-btn');
       if (b) b.textContent = d4.phase ? '◀ 回到「训练前」' : '▶ 训练后：看概率和损失怎么变';
       const ph = document.getElementById('d4-phase');
@@ -1532,17 +1532,17 @@
     function buildExtraSlides() {
       return [
         {
-          title: '🫧 真实注意力热力图 · 56 个词的序列',
+          title: '🫧 真实注意力热力图 · 66 个词的序列',
           html: `<div class="slide-heading">
-            <h1>真实注意力热力图：一个 56 个词的序列里，每个词在 attend 谁？</h1>
+            <h1>真实注意力热力图：一个 66 个词的序列里，每个词在 attend 谁？</h1>
             <span class="slide-caption">每一行 = 一个词（它在看谁），每一列 = 被它看的词。越亮 = 注意力权重越大。点热力图任意一行（或下面按钮）看细节。</span>
           </div>
           <div class="stage">
             <div class="stage-top-bar">
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button class="btn btn-cyan solid" onclick="aPick(16)">看「cat」(第 17 个词)</button>
-                <button class="btn" onclick="aPick(25)">看「cat」(第 26 个词)</button>
-                <button class="btn" onclick="aPick(55)">看最后一个词「sky」</button>
+                <button class="btn btn-cyan solid" onclick="aPick(23)">看「小猫」(第 24 个词)</button>
+                <button class="btn" onclick="aPick(29)">看「小狗」(第 30 个词)</button>
+                <button class="btn" onclick="aPick(64)">看最后一个词「回家」</button>
               </div>
               <span class="pill p-cyan" id="a-pill">行 = 谁在看 · 列 = 被看的词</span>
             </div>
@@ -1739,7 +1739,7 @@
               <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
                 <button class="btn" onclick="tokPreset('今天早上，我喝了一杯冰美式')">“今天早上…”</button>
                 <button class="btn" onclick="tokPreset('大语言模型改变了世界')">“大语言模型…”</button>
-                <button class="btn" onclick="tokPreset('Attention is all you need')">“Attention…”</button>
+                <button class="btn" onclick="tokPreset('人工智能正在改变世界')">“人工智能…”</button>
                 <input id="tok-input" type="text" value="今天早上，我喝了一杯冰美式" style="width:190px;" onkeydown="if(event.key==='Enter')tokPhase1()" />
               </div>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">

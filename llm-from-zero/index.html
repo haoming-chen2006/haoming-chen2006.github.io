@@ -416,6 +416,28 @@
       border-radius: 50%; transition: all 0.25s ease;
     }
 
+    /* n0: single neuron circle (weight) + square (bias) */
+    .n0-body { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 12px 18px; overflow: auto; }
+    .n0-diagram { position: relative; display: flex; align-items: center; justify-content: center; padding: 6px 10px; }
+    .n0-xtag, .n0-ytag { min-width: 80px; text-align: center; font-family: ui-monospace, monospace; font-weight: 800; color: var(--text-strong); display: flex; flex-direction: column; align-items: center; }
+    .n0-xtag b, .n0-ytag b { font-size: 22px; }
+    .n0-lab { font-size: 10px; color: var(--muted); font-weight: 600; }
+    .n0-circle, .n0-square { width: 104px; height: 104px; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: box-shadow 0.3s, border-color 0.3s; }
+    .n0-circle { border-radius: 50%; border: 3px solid var(--cyan); background: rgba(56, 189, 248, 0.12); }
+    .n0-square { border-radius: 14px; border: 3px solid var(--violet); background: rgba(167, 139, 250, 0.12); }
+    .n0-circle b, .n0-square b { font-family: ui-monospace, monospace; font-size: 22px; color: var(--text-strong); }
+    .n0-link { width: 56px; height: 3px; background: var(--muted); position: relative; }
+    .n0-link::after { content: ''; position: absolute; right: -1px; top: -4.5px; border-left: 9px solid var(--muted); border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+    .n0-hot { box-shadow: 0 0 0 4px rgba(253, 224, 71, 0.28), 0 0 22px rgba(253, 224, 71, 0.55); }
+    .n0-circle.n0-hot { border-color: #fde047; }
+    .n0-square.n0-hot { border-color: #fde047; }
+    .n0-dot { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #fde047; box-shadow: 0 0 14px #fde047; transform: translate(-50%, -50%); transition: left 0.5s ease, top 0.5s ease, opacity 0.3s; opacity: 0; z-index: 5; pointer-events: none; left: 0; top: 0; }
+    .n0-eq { font-family: ui-monospace, monospace; font-size: 24px; font-weight: 800; color: var(--amber); letter-spacing: 0.02em; }
+    .n0-side { width: 100%; max-width: 1080px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .n0-tbl { width: 100%; border-collapse: collapse; font-family: ui-monospace, monospace; font-size: 12px; }
+    .n0-tbl th { color: var(--muted); font-weight: 600; padding: 3px 6px; border-bottom: 1px solid var(--border); font-size: 11px; }
+    .n0-tbl td { text-align: center; padding: 4px 6px; border-bottom: 1px solid rgba(148, 163, 184, 0.12); color: var(--text); }
+
     /* training basics: single neuron + linear regression */
     .n-body { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 14px 18px; overflow: auto; }
     .n1-graph { display: flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: wrap; }
@@ -656,16 +678,15 @@
        ========================================================================= */
     const CHAPTERS = [
       { id: 0, label: '第0章 抽象的力量', color: '#f59e0b', start: 0, end: 1 },
-      { id: 1, label: '第1章 语言模型与扩散', color: '#38bdf8', start: 2, end: 25 },
-      { id: 2, label: '第2章 训练与工具调用', color: '#10b981', start: 26, end: 34 },
-      { id: 3, label: '第3章 智能体、推理与GPU', color: '#a78bfa', start: 35, end: 41 }
+      { id: 1, label: '第1章 语言模型与扩散', color: '#38bdf8', start: 2, end: 23 },
+      { id: 2, label: '第2章 训练与工具调用', color: '#10b981', start: 24, end: 32 },
+      { id: 3, label: '第3章 智能体、推理与GPU', color: '#a78bfa', start: 33, end: 39 }
     ];
 
     const MORPH_JUMPS = {
       '0->1': { label: '★ 封装：电子管缩入逻辑门模块', sel: '#s2-shining-slot' },
       '1->2': { label: '★ 抽象完成 · 进入第 1 章：分词器' },
-      '6->7': { label: '★ 潜入黑盒 · 打开 Transformer 模块' },
-      '34->35': { label: '★ 模型已能调用工具 · 跃迁至自主智能体' }
+      '32->33': { label: '★ 模型已能调用工具 · 跃迁至自主智能体' }
     };
 
     const TOK_PALETTE = [
@@ -805,90 +826,7 @@
     /* =========================================================================
        DEFINE ALL 32 SLIDES
        ========================================================================= */
-    // --- TRAINING BASICS SLIDES: SINGLE NEURON + LINEAR REGRESSION ---
-    const N1_PRESETS = [[2, 5], [1, 3], [3, 4]];
-    let n1 = { pi: 0, x: 2, y: 5, w: 0.5, b: 0, lr: 0.05, s: 0, iter: 0, g: null, prev: null, timer: null };
-    function n1F(v) { return (v < 0 ? '−' : '') + Math.abs(v).toFixed(2); }
-    function n1SetPreset(i) {
-      clearTimeout(n1.timer);
-      n1.pi = i; n1.x = N1_PRESETS[i][0]; n1.y = N1_PRESETS[i][1];
-      n1.w = 0.5; n1.b = 0; n1.s = 0; n1.iter = 0; n1.g = null; n1.prev = null;
-      n1Render();
-    }
-    function n1Reset() { clearTimeout(n1.timer); n1SetPreset(n1.pi); }
-    function n1Next() {
-      if (n1.s === 3) {
-        n1.prev = { w: n1.w, b: n1.b };
-        n1.w = n1.w - n1.lr * n1.g.gw;
-        n1.b = n1.b - n1.lr * n1.g.gb;
-        n1.iter++;
-        n1.s = 4;
-      } else if (n1.s === 4) {
-        n1.s = 0;
-      } else {
-        n1.s++;
-        if (n1.s === 3) {
-          const yhat = n1.w * n1.x + n1.b;
-          const dLy = 2 * (yhat - n1.y);
-          n1.g = { dLy: dLy, gw: dLy * n1.x, gb: dLy };
-        }
-      }
-      n1Render();
-    }
-    function n1Auto() {
-      clearTimeout(n1.timer);
-      const target = n1.iter + 5;
-      const tick = () => {
-        n1Next();
-        if (n1.iter < target) n1.timer = setTimeout(tick, 700);
-      };
-      tick();
-    }
-    function n1Render() {
-      const body = document.getElementById('n1-body');
-      if (!body) return;
-      const x = n1.x, y = n1.y, w = n1.w, b = n1.b, s = n1.s;
-      const wx = w * x, yhat = wx + b, loss = (yhat - y) * (yhat - y);
-      const g = n1.g || { dLy: 0, gw: 0, gb: 0 };
-      const f = n1F;
-      const q = '<span style="color:var(--muted);">?</span>';
-      const wxD = (s >= 1 && s < 4) ? f(wx) : q;
-      const yhD = (s >= 1 && s < 4) ? f(yhat) : q;
-      const loD = (s >= 2 && s < 4) ? loss.toFixed(2) : q;
-      const node = (lab, val, cls) => `<div class="n1-node ${cls || ''}"><span class="lab">${lab}</span><span class="val">${val}</span></div>`;
-      let explain = '';
-      if (s === 0) explain = `准备：一个神经元 <b>ŷ = w·x + b</b>。当前 w = ${f(w)}, b = ${f(b)}；例题 x = ${x} → 目标 y = ${y}。点击「▶ 下一步」开始前向传播。`;
-      else if (s === 1) explain = `① 前向传播：w·x = ${f(w)} × ${x} = ${f(wx)}；再 + b = ${f(b)} → ŷ = ${f(yhat)}。`;
-      else if (s === 2) explain = `② 计算损失：L = (ŷ − y)² = (${f(yhat)} − ${y})² = <b style="color:var(--amber);">${loss.toFixed(2)}</b> —— 预测离目标越远，损失越大。`;
-      else if (s === 3) explain = `③ 反向传播（链式法则）：∂L/∂ŷ = 2(ŷ − y) = ${f(g.dLy)} → ∂L/∂w = ∂L/∂ŷ · x = ${f(g.gw)}，∂L/∂b = ∂L/∂ŷ = ${f(g.gb)}。负号说明「w 变大 → 损失变小」。`;
-      else if (s === 4 && n1.prev) explain = `④ 更新参数（梯度下降）：w ← w − η·∂L/∂w = ${f(n1.prev.w)} − 0.05 × (${f(g.gw)}) = <b style="color:var(--emerald);">${f(w)}</b>；b ← ${f(n1.prev.b)} − 0.05 × (${f(g.gb)}) = <b style="color:var(--emerald);">${f(b)}</b>。再点「▶ 下一步」带着新的 w、b 进入下一轮！`;
-      body.innerHTML = `
-        <div class="n1-graph">
-          ${node('输入 x', f(x))}
-          <span class="n1-op">×</span>
-          ${node('权重 w', f(w))}
-          <span class="n1-arrow">→</span>
-          ${node('乘积 w·x', wxD)}
-          <span class="n1-op">+</span>
-          ${node('偏置 b', f(b))}
-          <span class="n1-arrow">→</span>
-          ${node('预测 ŷ = w·x + b', yhD, 'n1-yhat')}
-          <span class="n1-arrow">→</span>
-          ${node('损失 L = (ŷ − y)²', loD, 'n1-loss')}
-        </div>
-        <div class="n1-grads" style="${s >= 3 ? '' : 'display:none;'}">
-          <div class="n1-grad"><span>∂L/∂ŷ = 2(ŷ − y)</span><b>${f(g.dLy)}</b></div>
-          <div class="n1-grad"><span>∂L/∂w = ∂L/∂ŷ · x</span><b>${f(g.gw)}</b></div>
-          <div class="n1-grad"><span>∂L/∂b = ∂L/∂ŷ</span><b>${f(g.gb)}</b></div>
-        </div>
-        <div class="n1-explain code-mini">${explain}</div>`;
-      const pill = document.getElementById('n1-pill');
-      const labels = ['准备', '① 前向传播', '② 计算损失', '③ 反向传播（求梯度）', '④ 更新参数（梯度下降）'];
-      if (pill) pill.textContent = labels[s];
-      const it = document.getElementById('n1-iter');
-      if (it) it.textContent = `第 ${n1.iter} 轮训练`;
-    }
-
+    // --- TRAINING BASICS: PROBLEM PLOT → SINGLE NEURON (circle w + square b) → LINEAR REGRESSION + 3D LOSS ---
     const N2_DATA = (() => {
       let seed = 11;
       const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
@@ -901,26 +839,241 @@
       }
       return pts;
     })();
-    const N2_LR = 0.01;
-    let n2 = { w: 0, b: 0, epoch: 0, hist: [], timer: null };
+    function nF(v, d) { d = d == null ? 2 : d; return (v < 0 ? '−' : '') + Math.abs(v).toFixed(d); }
+    function n0F(v, d) { return nF(v, d); }
     function n2Loss(w, b) {
       let s = 0;
       for (const p of N2_DATA) { const e = p[1] - (w * p[0] + b); s += e * e; }
       return s / N2_DATA.length;
     }
+
+    // ---------- P0: the problem — find the best line minimizing distances ----------
+    let p0 = { t: 0.02, on: false, raf: null };
+    function p0GetLine(t) {
+      const K = [[0.10, -1.5], [0.75, 1.0], [0.15, 3.0], [0.75, 1.0]];
+      const tt = ((t % 1) + 1) % 1;
+      const seg = Math.floor(tt * K.length) % K.length;
+      const f = tt * K.length - Math.floor(tt * K.length);
+      const a = K[seg], b = K[(seg + 1) % K.length];
+      const s = f * f * (3 - 2 * f);
+      return [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s];
+    }
+    function p0Draw() {
+      const cv = document.getElementById('p0-plot');
+      if (!cv) return;
+      const ctx = cv.getContext('2d');
+      const W = cv.width, H = cv.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#0a1020'; ctx.fillRect(0, 0, W, H);
+      const padL = 46, padR = 16, padT = 16, padB = 34;
+      const X = function (x) { return padL + (x / 10.5) * (W - padL - padR); };
+      const Y = function (y) { return H - padB - (y / 10.5) * (H - padT - padB); };
+      ctx.strokeStyle = 'rgba(148,163,184,0.16)'; ctx.lineWidth = 1;
+      for (let g = 0; g <= 10; g++) {
+        ctx.beginPath(); ctx.moveTo(X(g), Y(0)); ctx.lineTo(X(g), Y(10)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(X(0), Y(g)); ctx.lineTo(X(10), Y(g)); ctx.stroke();
+      }
+      const ln = p0GetLine(p0.t);
+      const w = ln[0], b = ln[1];
+      // dashed residuals: distance from each point to the line
+      ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(251,113,133,0.75)'; ctx.lineWidth = 1.6;
+      for (const p of N2_DATA) {
+        const yh = w * p[0] + b;
+        ctx.beginPath(); ctx.moveTo(X(p[0]), Y(p[1])); ctx.lineTo(X(p[0]), Y(yh)); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      // candidate line
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(X(0), Y(b)); ctx.lineTo(X(10), Y(w * 10 + b)); ctx.stroke();
+      // data points
+      for (const p of N2_DATA) { ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), 4.2, 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = '#8aa0bf'; ctx.font = '12px sans-serif';
+      ctx.fillText('x（输入）', W - 84, H - 10);
+      ctx.save(); ctx.translate(16, H / 2 + 10); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText('y（真实答案）', 0, 0); ctx.restore(); ctx.textAlign = 'left';
+      ctx.fillStyle = '#fde047'; ctx.font = '12px ui-monospace, monospace';
+      ctx.fillText('ŷ = ' + w.toFixed(2) + '·x + ' + b.toFixed(2), padL + 6, padT + 12);
+      const el = document.getElementById('p0-loss');
+      if (el) el.textContent = n2Loss(w, b).toFixed(2);
+    }
+    function p0Tick() {
+      const cv = document.getElementById('p0-plot');
+      if (!p0.on || !cv || !cv.closest('.slide.active')) {
+        p0.on = false;
+        const b = document.getElementById('p0-btn');
+        if (b) b.textContent = '▶ 让直线摆一摆';
+        return;
+      }
+      p0.t += 0.0032; if (p0.t >= 1) p0.t -= 1;
+      p0Draw();
+      p0.raf = requestAnimationFrame(p0Tick);
+    }
+    function p0Toggle() {
+      p0.on = !p0.on;
+      const b = document.getElementById('p0-btn');
+      if (p0.on) { if (b) b.textContent = '⏸ 暂停'; p0Tick(); }
+      else { if (b) b.textContent = '▶ 让直线摆一摆'; cancelAnimationFrame(p0.raf); p0Draw(); }
+    }
+
+    // ---------- N0: single neuron — weight w is a CIRCLE, bias b is a SQUARE ----------
+    let n0 = { s: 0, iter: 0, w: 0.5, b: 0, lr: 0.01, g: null, prev: null, timer: null, timer2: null, x0: 2 };
+    function n0Samples() { return N2_DATA.slice(0, 5); }
+    function n0Grads() {
+      let gw = 0, gb = 0;
+      for (const p of n0Samples()) {
+        const yh = n0.w * p[0] + n0.b;
+        gw += 2 * (yh - p[1]) * p[0];
+        gb += 2 * (yh - p[1]);
+      }
+      return { gw: gw / 5, gb: gb / 5 };
+    }
+    function n0Reset() {
+      clearTimeout(n0.timer); clearTimeout(n0.timer2);
+      n0.w = 0.5; n0.b = 0; n0.s = 0; n0.iter = 0; n0.g = null; n0.prev = null;
+      n0Render();
+    }
+    function n0Next() {
+      if (n0.s === 4) {
+        n0.prev = { w: n0.w, b: n0.b };
+        n0.w = n0.w - n0.lr * n0.g.gw;
+        n0.b = n0.b - n0.lr * n0.g.gb;
+        n0.iter++;
+        n0.s = 5;
+      } else if (n0.s === 5) {
+        n0.s = 0;
+      } else {
+        n0.s++;
+        if (n0.s === 4) n0.g = n0Grads();
+      }
+      n0Render();
+    }
+    function n0Auto() {
+      clearTimeout(n0.timer);
+      let n = 0;
+      const tick = () => {
+        n0Next(); n++;
+        if (n < 6) n0.timer = setTimeout(tick, 1500);
+      };
+      tick();
+    }
+    function n0Pulse() {
+      const diag = document.getElementById('n0-diagram');
+      if (!diag) return;
+      const dot = document.getElementById('n0-dot');
+      const ids = ['n0-x', 'n0-w', 'n0-b', 'n0-y'];
+      const nodes = ids.map(function (id) { return document.getElementById(id); }).filter(Boolean);
+      if (!dot || nodes.length < 4) return;
+      const dRect = diag.getBoundingClientRect();
+      const place = function (el) {
+        const r = el.getBoundingClientRect();
+        dot.style.left = (r.left + r.width / 2 - dRect.left) + 'px';
+        dot.style.top = (r.top + r.height / 2 - dRect.top) + 'px';
+      };
+      let i = 0;
+      place(nodes[0]);
+      dot.style.left = dot.style.left || '0px';
+      requestAnimationFrame(function () { dot.style.opacity = '1'; place(nodes[0]); });
+      nodes[0].classList.add('n0-hot');
+      const step = function () {
+        i++;
+        if (i >= nodes.length) { dot.style.opacity = '0'; return; }
+        nodes[i].classList.add('n0-hot');
+        place(nodes[i]);
+        n0.timer2 = setTimeout(step, 600);
+      };
+      n0.timer2 = setTimeout(step, 600);
+    }
+    function n0Render() {
+      const body = document.getElementById('n0-body');
+      if (!body) return;
+      const w = n0.w, b = n0.b, s = n0.s, xs = n0.x0;
+      const fwd = w * xs + b;
+      const rows = n0Samples().map(function (p) {
+        const yh = w * p[0] + b;
+        const d = p[1] - yh;
+        return { x: p[0], y: p[1], yh: yh, sq: d * d };
+      });
+      const L = rows.reduce(function (a, r) { return a + r.sq; }, 0) / rows.length;
+      const g = n0.g || { gw: 0, gb: 0 };
+      const q = '<span style="color:var(--muted);">?</span>';
+      const yv = s >= 1 ? n0F(fwd) : q;
+      let side = '';
+      if (s === 0) {
+        side = `<div class="code-mini" style="font-size:12.5px; line-height:1.9; border-color:var(--cyan);">
+          <b style="color:var(--cyan);">圆 = 权重 w</b>：x 进来先<b>乘以</b> w。　<b style="color:var(--violet);">方块 = 偏置 b</b>：再<b>加上</b> b，吐出 <b>ŷ</b>。<br>
+          公式：<span class="mono" style="color:var(--amber); font-size:15px;">ŷ = w · x + b</span><br>
+          <span style="color:var(--muted);">点「▶ 下一步」：看 x 走过圆和方块。</span></div>`;
+      } else if (s === 1) {
+        side = `<div class="code-mini" style="font-size:12.5px; line-height:1.9; border-color:var(--cyan);">
+          <b>① 前向传播（一个样本）：</b><br>
+          x = ${n0F(xs)} 走进<b style="color:var(--cyan);">圆</b>：${n0F(xs)} × ${n0F(w)} = <b>${n0F(xs * w)}</b>　→
+          穿过<b style="color:var(--violet);">方块</b>：+ ${n0F(b)} = <b>${n0F(fwd)}</b>　→　输出 ŷ = <b style="color:var(--emerald);">${n0F(fwd)}</b></div>`;
+      } else {
+        let tbl = `<table class="n0-tbl"><thead><tr><th>样本</th><th>x</th><th>ŷ = w·x + b</th>`;
+        if (s >= 3) tbl += `<th>真实 y</th><th>误差 (y − ŷ)²</th>`;
+        tbl += `</tr></thead><tbody>` + rows.map(function (r, i) {
+          let row = `<tr><td style="color:var(--muted);">${i + 1}</td><td>${n0F(r.x)}</td><td style="color:var(--emerald);">${n0F(r.yh)}</td>`;
+          if (s >= 3) row += `<td style="color:var(--amber);">${n0F(r.y)}</td><td style="color:var(--rose);">${r.sq.toFixed(2)}</td>`;
+          return row + `</tr>`;
+        }).join('') + `</tbody></table>`;
+        if (s === 2) {
+          side = `<div style="font-size:12px; color:var(--cyan); font-weight:700;">② 五个 x 分别进圆和方块 → 出来五个预测 ŷ = w·x + b（前向传播）</div>` + tbl +
+            `<div style="font-size:11px; color:var(--muted);">下一步：和这五个样本的真实 y 对比，算差距。</div>`;
+        } else if (s === 3) {
+          side = `<div style="font-size:12px; color:var(--amber); font-weight:700;">③ 算损失：每个点的误差平方，取平均</div>` + tbl +
+            `<div class="code-mini" style="font-size:13px; text-align:center; border-color:var(--amber);">L = mean((y − ŷ)²) = <b style="color:var(--amber);">${L.toFixed(2)}</b></div>`;
+        } else if (s === 4) {
+          side = `<div style="font-size:12px; color:var(--violet); font-weight:700;">④ 反向传播：误差往回走，算出圆 (w) 和方块 (b) 各自该改多少</div>` + tbl +
+            `<div class="n1-grads">
+              <div class="n1-grad"><span>∂L/∂w = mean(2(ŷ − y)·x)</span><b>${n0F(g.gw)}</b></div>
+              <div class="n1-grad"><span>∂L/∂b = mean(2(ŷ − y))</span><b>${n0F(g.gb)}</b></div>
+            </div>`;
+        } else {
+          side = `<div style="font-size:12px; color:var(--emerald); font-weight:700;">⑤ 更新圆 (w) 和方块 (b)：往梯度相反的方向挪一小步（η = 0.01）</div>` + tbl +
+            `<div class="code-mini" style="font-size:12.5px; text-align:center; border-color:var(--emerald);">
+              w ← w − η·∂L/∂w = ${n0F(n0.prev ? n0.prev.w : w)} − 0.01×(${n0F(g.gw)}) = <b style="color:var(--emerald);">${n0F(w)}</b>　·
+              b ← b − η·∂L/∂b = ${n0F(n0.prev ? n0.prev.b : b)} − 0.01×(${n0F(g.gb)}) = <b style="color:var(--emerald);">${n0F(b)}</b><br>
+              更新后的损失：<b style="color:var(--amber);">${L.toFixed(2)}</b>（之前 2.34）
+            </div>`;
+        }
+      }
+      body.innerHTML = `
+        <div class="n0-diagram" id="n0-diagram">
+          <div class="n0-xtag" id="n0-x"><span class="n0-lab">输入 x</span><b>${n0F(xs)}</b></div>
+          <div class="n0-link"></div>
+          <div class="n0-circle" id="n0-w"><span class="n0-lab">权重 w</span><b>${n0F(w)}</b></div>
+          <div class="n0-link"></div>
+          <div class="n0-square" id="n0-b"><span class="n0-lab">偏置 b</span><b>${n0F(b)}</b></div>
+          <div class="n0-link"></div>
+          <div class="n0-ytag" id="n0-y"><span class="n0-lab">输出 ŷ</span><b>${yv}</b></div>
+          <div class="n0-dot" id="n0-dot"></div>
+        </div>
+        <div class="n0-eq">ŷ = w · x + b</div>
+        <div class="n0-side">${side}</div>`;
+      const pill = document.getElementById('n0-pill');
+      const labels = ['准备', '① 前向传播：x 穿过圆和方块', '② 五个样本的前向', '③ 算损失', '④ 反向传播 · 求梯度', '⑤ 更新圆 (w) 和方块 (b)'];
+      if (pill) pill.textContent = labels[s];
+      const it = document.getElementById('n0-iter');
+      if (it) it.textContent = `第 ${n0.iter} 轮训练`;
+      if (s === 1) requestAnimationFrame(n0Pulse);
+    }
+
+    // ---------- N2: linear regression with many points + gradient descent + 3D loss bowl ----------
+    const N2_LR = 0.01;
+    let n2 = { w: 0, b: 0, epoch: 0, hist: [], path: [], timer: null };
     function n2Grads() {
       let gw = 0, gb = 0;
       for (const p of N2_DATA) { const e = p[1] - (n2.w * p[0] + n2.b); gw += p[0] * e; gb += e; }
       return { gw: -2 * gw / N2_DATA.length, gb: -2 * gb / N2_DATA.length };
     }
     function n2Init() { if (!n2.hist.length) n2Reset(); else n2Draw(); }
-    function n2Reset() { clearTimeout(n2.timer); n2.w = 0; n2.b = 0; n2.epoch = 0; n2.hist = [n2Loss(0, 0)]; n2Draw(); }
+    function n2Reset() { clearTimeout(n2.timer); n2.w = 0; n2.b = 0; n2.epoch = 0; n2.hist = [n2Loss(0, 0)]; n2.path = [[0, 0]]; n2Draw(); }
     function n2Step() {
       const g = n2Grads();
       n2.w -= N2_LR * g.gw;
       n2.b -= N2_LR * g.gb;
       n2.epoch++;
       n2.hist.push(n2Loss(n2.w, n2.b));
+      n2.path.push([n2.w, n2.b]);
       n2Draw();
     }
     function n2Auto() {
@@ -931,6 +1084,59 @@
         if (n2.epoch < target) n2.timer = setTimeout(tick, 160);
       };
       tick();
+    }
+    function n2Draw3D() {
+      const cv = document.getElementById('n2-loss3d');
+      if (!cv) return;
+      const ctx = cv.getContext('2d');
+      const W = cv.width, H = cv.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#0a1020'; ctx.fillRect(0, 0, W, H);
+      const wMin = -0.6, wMax = 1.8, bMin = -4.5, bMax = 4.5, Lmax = 30;
+      const cx = W * 0.5, cy = H * 0.56;
+      const sw = W * 0.37, sb = W * 0.37, sh = H * 0.56;
+      const th = 0.62;
+      const P = (w, b, L) => {
+        const nx = (w - (wMin + wMax) / 2) / ((wMax - wMin) / 2);
+        const ny = (b - (bMin + bMax) / 2) / ((bMax - bMin) / 2);
+        const nz = Math.min(1, Math.max(0, L / Lmax));
+        const rx = nx * Math.cos(th) - ny * Math.sin(th);
+        const ry = nx * Math.sin(th) + ny * Math.cos(th);
+        return [cx + rx * sw, cy + ry * sb * 0.42 - nz * sh + sh * 0.18];
+      };
+      const N = 18;
+      for (let i = 0; i <= N; i++) {
+        const w = wMin + (wMax - wMin) * i / N;
+        ctx.beginPath();
+        for (let j = 0; j <= N; j++) {
+          const b = bMin + (bMax - bMin) * j / N;
+          const p = P(w, b, n2Loss(w, b));
+          if (j) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]);
+        }
+        ctx.strokeStyle = 'rgba(56,189,248,0.32)'; ctx.lineWidth = 1; ctx.stroke();
+      }
+      for (let j = 0; j <= N; j++) {
+        const b = bMin + (bMax - bMin) * j / N;
+        ctx.beginPath();
+        for (let i = 0; i <= N; i++) {
+          const w = wMin + (wMax - wMin) * i / N;
+          const p = P(w, b, n2Loss(w, b));
+          if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]);
+        }
+        ctx.strokeStyle = 'rgba(167,139,250,0.30)'; ctx.lineWidth = 1; ctx.stroke();
+      }
+      // descent trail
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.2; ctx.beginPath();
+      n2.path.forEach(function (pt, i) { const p = P(pt[0], pt[1], n2Loss(pt[0], pt[1])); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); });
+      ctx.stroke();
+      n2.path.forEach(function (pt) { const p = P(pt[0], pt[1], n2Loss(pt[0], pt[1])); ctx.fillStyle = 'rgba(245,158,11,0.75)'; ctx.beginPath(); ctx.arc(p[0], p[1], 2.4, 0, Math.PI * 2); ctx.fill(); });
+      // current point
+      const cur = P(n2.w, n2.b, n2Loss(n2.w, n2.b));
+      ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(cur[0], cur[1], 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#8aa0bf'; ctx.font = '10px sans-serif';
+      ctx.fillText('3D 损失曲面 L(w, b) — 碗状山谷，黄点 = 当前参数', 8, 14);
+      ctx.fillText('w →', W - 34, H - 8);
+      ctx.fillText('b ↗', 12, H - 12);
     }
     function n2Draw() {
       const cv = document.getElementById('n2-plot');
@@ -958,62 +1164,68 @@
       if (el('n2-b')) el('n2-b').textContent = n2.b.toFixed(2);
       if (el('n2-loss-v')) el('n2-loss-v').textContent = n2Loss(n2.w, n2.b).toFixed(2);
       const g = n2Grads();
-      if (el('n2-gw')) el('n2-gw').textContent = n1F(g.gw);
-      if (el('n2-gb')) el('n2-gb').textContent = n1F(g.gb);
+      if (el('n2-gw')) el('n2-gw').textContent = nF(g.gw);
+      if (el('n2-gb')) el('n2-gb').textContent = nF(g.gb);
       if (el('n2-epoch')) el('n2-epoch').textContent = String(n2.epoch);
-      const lc = el('n2-loss');
-      if (lc) {
-        const c2 = lc.getContext('2d');
-        const W2 = lc.width, H2 = lc.height;
-        c2.clearRect(0, 0, W2, H2);
-        const hist = n2.hist;
-        if (hist.length > 1) {
-          const mx = Math.max.apply(null, hist), mn = Math.min.apply(null, hist);
-          const px = function (i) { return 8 + (i / Math.max(1, hist.length - 1)) * (W2 - 16); };
-          const py = function (v) { return H2 - 10 - ((v - mn) / Math.max(1e-9, mx - mn)) * (H2 - 26); };
-          c2.strokeStyle = '#38bdf8'; c2.lineWidth = 2.5; c2.beginPath();
-          hist.forEach(function (v, i) { if (i) c2.lineTo(px(i), py(v)); else c2.moveTo(px(i), py(v)); });
-          c2.stroke();
-          c2.fillStyle = '#f59e0b'; c2.beginPath(); c2.arc(px(hist.length - 1), py(hist[hist.length - 1]), 4, 0, Math.PI * 2); c2.fill();
-        }
-        c2.fillStyle = '#8aa0bf'; c2.font = '10px sans-serif'; c2.fillText('Loss（MSE）随步数下降', 8, 14);
-      }
+      n2Draw3D();
     }
     function buildTrainingSlides() {
       return [
         {
-          title: '训练基础 ① · 单个神经元：前向 → 损失 → 反向 → 更新',
+          title: '训练基础 ① · 问题：找一条最好的直线',
           html: `<div class="slide-heading">
-            <h1>训练基础 ① · 单个神经元：乘法 → 加法 → 损失 → 反向 → 更新</h1>
-            <span class="slide-caption">跟着数字走一遍：前向传播 → 算损失 → 反向传播（链式法则求梯度）→ 更新 w、b。这就是梯度下降的最小单元。</span>
+            <h1>训练基础 ① · 问题：找一条「最好的直线」</h1>
+            <span class="slide-caption">每个蓝点是一个样本（x, y）。一条直线由 w（斜率）和 b（截距）决定 —— 我们要找让所有点到它的距离（虚线）的平方和最小的 w 和 b</span>
           </div>
           <div class="stage">
             <div class="stage-top-bar">
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button class="btn btn-cyan solid" onclick="n1Next()">▶ 下一步</button>
-                <button class="btn btn-amber solid" onclick="n1Auto()">⚡ 自动训练 5 轮</button>
-                <button class="btn" onclick="n1Reset()">↺ 重置</button>
+                <button id="p0-btn" class="btn btn-amber solid" onclick="p0Toggle()">▶ 让直线摆一摆</button>
               </div>
-              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-                <button class="btn" onclick="n1SetPreset(0)">例题 x=2, y=5</button>
-                <button class="btn" onclick="n1SetPreset(1)">例题 x=1, y=3</button>
-                <button class="btn" onclick="n1SetPreset(2)">例题 x=3, y=4</button>
-                <span class="pill p-amber mono">η = 0.05</span>
-              </div>
+              <span class="pill p-amber">Loss (MSE) = <span class="mono" id="p0-loss">—</span></span>
             </div>
-            <div id="n1-body" class="n-body"></div>
-            <div class="stage-bar">
-              <span class="pill p-cyan" id="n1-pill">准备</span>
-              <span class="mono" id="n1-iter" style="font-size:11px; color:var(--muted);">第 0 轮训练</span>
+            <div class="n2-layout">
+              <div class="panel" style="gap:6px; justify-content:center;">
+                <canvas id="p0-plot" width="760" height="420" style="width:100%; height:auto; border-radius:10px;"></canvas>
+              </div>
+              <div class="panel" style="gap:10px; justify-content:center;">
+                <div class="code-mini" style="font-size:12px; border-color:var(--cyan);">每个点 (x, y)：横轴 x = 输入，纵轴 y = 真实答案。</div>
+                <div class="code-mini" style="font-size:12px; border-color:var(--amber);">候选直线：<b>ŷ = w·x + b</b><br>粉色虚线 = 每个点到直线的竖直距离（误差 y − ŷ）</div>
+                <div class="code-mini" style="font-size:12px; border-color:var(--emerald);">目标：找 w 和 b，让 <b>L = mean((y − ŷ)²)</b> 最小。</div>
+                <div style="font-size:11.5px; color:var(--muted); line-height:1.6;">下一页：看一个神经元怎么算出 ŷ —— <b style="color:var(--cyan);">w 是一个圆</b>，<b style="color:var(--violet);">b 是一个方块</b>。</div>
+              </div>
             </div>
           </div>`,
-          onEnter: () => n1Render()
+          onEnter: () => p0Draw()
         },
         {
-          title: '训练基础 ② · 线性回归：很多样本 → 损失 → 梯度下降',
+          title: '训练基础 ② · 一个神经元：圆 = 权重 w，方块 = 偏置 b',
           html: `<div class="slide-heading">
-            <h1>训练基础 ② · 线性回归：很多样本 → 损失 → 梯度下降</h1>
-            <span class="slide-caption">把「单个神经元」放大到一堆数据点：每按一步，w 和 b 就朝损失变小的方向挪一点，直线越来越贴合数据</span>
+            <h1>训练基础 ② · 一个神经元：圆 = 权重 w，方块 = 偏置 b</h1>
+            <span class="slide-caption">x 走进圆（乘以 w）→ 穿过方块（加上 b）→ 吐出 ŷ。前向算出 5 个预测 → 和真实 y 对比算损失 → 反向传播 → 更新圆和方块</span>
+          </div>
+          <div class="stage">
+            <div class="stage-top-bar">
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-cyan solid" onclick="n0Next()">▶ 下一步</button>
+                <button class="btn btn-amber solid" onclick="n0Auto()">⚡ 自动播放</button>
+                <button class="btn" onclick="n0Reset()">↺ 重置</button>
+              </div>
+              <span class="pill p-amber mono">η = 0.01</span>
+            </div>
+            <div id="n0-body" class="n0-body"></div>
+            <div class="stage-bar">
+              <span class="pill p-cyan" id="n0-pill">准备</span>
+              <span class="mono" id="n0-iter" style="font-size:11px; color:var(--muted);">第 0 轮训练</span>
+            </div>
+          </div>`,
+          onEnter: () => n0Render()
+        },
+        {
+          title: '训练基础 ③ · 线性回归：很多样本 → 损失 → 梯度下降',
+          html: `<div class="slide-heading">
+            <h1>训练基础 ③ · 线性回归：很多样本 → 损失 → 梯度下降</h1>
+            <span class="slide-caption">每按一步，w 和 b 就朝损失变小的方向挪一点：左边直线越来越贴合数据，右边黄点在 3D 损失碗里一步步往谷底滑</span>
           </div>
           <div class="stage">
             <div class="stage-top-bar">
@@ -1025,19 +1237,19 @@
               <span class="pill p-amber mono">学习率 η = 0.01</span>
             </div>
             <div class="n2-layout">
-              <div class="panel" style="gap:6px;">
+              <div class="panel" style="gap:6px; justify-content:center;">
                 <canvas id="n2-plot" width="760" height="420" style="width:100%; height:auto; border-radius:10px;"></canvas>
               </div>
-              <div class="panel" style="gap:10px; justify-content:center;">
-                <div class="code-mini" style="font-size:12px;">模型：<b>ŷ = w·x + b</b>　损失（MSE）：<b>L = mean((y − ŷ)²)</b></div>
+              <div class="panel" style="gap:8px; justify-content:center;">
+                <div class="code-mini" style="font-size:11.5px;">模型：<b>ŷ = w·x + b</b>　损失：<b>L = mean((y − ŷ)²)</b></div>
                 <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">
                   <div class="n2-stat"><span>w（斜率）</span><b id="n2-w">0.00</b></div>
                   <div class="n2-stat"><span>b（截距）</span><b id="n2-b">0.00</b></div>
                   <div class="n2-stat"><span>Loss</span><b id="n2-loss-v">—</b></div>
                 </div>
-                <canvas id="n2-loss" width="360" height="120" style="width:100%; border-radius:10px; background:rgba(6,9,19,0.5);"></canvas>
-                <div class="code-mini" style="font-size:11px; border-color:var(--violet);">梯度（反向传播算出来的）<br>∂L/∂w = <b id="n2-gw">—</b> · ∂L/∂b = <b id="n2-gb">—</b></div>
-                <div style="font-size:11px; color:var(--muted);">第 <b id="n2-epoch">0</b> 步 · 直线在一点点「转正」</div>
+                <canvas id="n2-loss3d" width="440" height="270" style="width:100%; height:auto; border-radius:10px; background:rgba(6,9,19,0.5);"></canvas>
+                <div class="code-mini" style="font-size:11px; border-color:var(--violet);">梯度（反向传播算出来的）：∂L/∂w = <b id="n2-gw">—</b> · ∂L/∂b = <b id="n2-gb">—</b></div>
+                <div style="font-size:11px; color:var(--muted);">第 <b id="n2-epoch">0</b> 步 · 黄点 = 当前 (w, b) 在损失碗里的位置</div>
               </div>
             </div>
           </div>`,
@@ -1286,7 +1498,7 @@
                     <span style="font-size:11px; color:#8aa0bf; font-weight:600;">输入整句 → 吐出概率</span>
                   </div>
                   <div style="font-size:11px; color:#8aa0bf;">暂不看内部 QKV / Transformer</div>
-                  <button class="btn" style="margin-top:8px; font-size:10.5px; padding:4px 10px;" onclick="go(8,true)">拆开黑盒看内部 → 第 9 页</button>
+                  <button class="btn" style="margin-top:8px; font-size:10.5px; padding:4px 10px;" onclick="go(7,true)">拆开黑盒看内部 → 第 8 页</button>
                 </div>
               </div>
 
@@ -2250,9 +2462,9 @@
       const __OLD = SLIDES.splice(0);
       const __NEW = buildTrainingSlides();
       const __ORDER = [
-        'O0', 'O1', 'O2', 'C0', 'C16', 'O8', 'O3', 'C11', 'O4', 'C12',
-        'N0', 'N1', 'C13', 'C15', 'O5',
-        'C1', 'C2', 'C3', 'C4',
+        'O0', 'O1', 'O2', 'C0', 'C16', 'O8', 'O3', 'O4',
+        'N0', 'N1', 'N2', 'C15',
+        'O5', 'C1', 'C2', 'C3', 'C4',
         'O6', 'C9', 'C10', 'O7', 'O9', 'O10', 'O11',
         'O12', 'O13', 'C14',
         'O14', 'O15', 'O16', 'O17', 'O18', 'O19',
@@ -2306,7 +2518,7 @@
       const dwell = [1900, 2700, 2400, 2900, 2500, 3200];
       m3bStep = 0; m3bAnimate = true; m3bRender();
       const next = () => {
-        if (current !== 14 || m3bStep >= 5) return;
+        if (current !== 12 || m3bStep >= 5) return;
         m3bStep++; m3bAnimate = true; m3bRender();
         m3bTimer = setTimeout(next, dwell[m3bStep]);
       };
@@ -2535,7 +2747,7 @@
     function runS8Forward() {
       clearInterval(s8Timer); let i = 0; s8Sel = 0; renderS8();
       s8Timer = setInterval(() => {
-        if (current !== 19) { clearInterval(s8Timer); return; }
+        if (current !== 17) { clearInterval(s8Timer); return; }
         i++; s8Sel = i; renderS8();
         if (i >= 3) clearInterval(s8Timer);
       }, 650);
@@ -3607,7 +3819,7 @@
       clearInterval(s6Timer);
       const ws = S6_SENTS[s6Idx].words; let i = 0;
       s6Timer = setInterval(() => {
-        if (current !== 14) { clearInterval(s6Timer); return; }
+        if (current !== 12) { clearInterval(s6Timer); return; }
         s6Word = i % ws.length; renderS6(); i++;
         if (i >= ws.length) { clearInterval(s6Timer); s6Word = S6_SENTS[s6Idx].def; renderS6(); }
       }, 420);
@@ -3752,7 +3964,7 @@
       const box = document.getElementById('s12-ar'), c = document.getElementById('c-s12');
       box.innerHTML = ''; let step = 0;
       s12T = setInterval(() => {
-        if (current !== 23) { clearInterval(s12T); return; }
+        if (current !== 21) { clearInterval(s12T); return; }
         if (step < words.length) box.innerHTML += `<span class="pill p-cyan" style="font-size:15px;">${words[step]}</span>`;
         renderDiffArt(c, 0, Math.min(1, (step + 1) / words.length));
         step++; if (step >= words.length) clearInterval(s12T);
@@ -3772,7 +3984,7 @@
       clearInterval(s13T);
       let t = forward ? 0 : 1000;
       s13T = setInterval(() => {
-        if (current !== 24) { clearInterval(s13T); return; }
+        if (current !== 22) { clearInterval(s13T); return; }
         t = forward ? Math.min(1000, t + 50) : Math.max(0, t - 50);
         document.getElementById('s13-r').value = t; drawS13();
         if ((forward && t >= 1000) || (!forward && t <= 0)) clearInterval(s13T);
@@ -3809,7 +4021,7 @@
       clearInterval(s14Timer);
       if (s14Step >= 6) { s14Step = 0; renderS14(); }
       const runOne = () => {
-        if (current !== 25 || s14Step >= 6) { clearInterval(s14Timer); return; }
+        if (current !== 23 || s14Step >= 6) { clearInterval(s14Timer); return; }
         stepS14();
       };
       runOne();
@@ -4259,7 +4471,7 @@
     function s27AutoPlay() {
       clearInterval(s27Timer); s27Cur = 1; renderS27();
       s27Timer = setInterval(() => {
-        if (current !== 36 || s27Cur >= 5) { clearInterval(s27Timer); return; }
+        if (current !== 34 || s27Cur >= 5) { clearInterval(s27Timer); return; }
         s27Cur++; renderS27();
       }, 900);
     }
@@ -4317,7 +4529,7 @@
       if (maIdx >= MA_BASE_MSGS.length) maReset();
       maStep();
       maTimer = setInterval(() => {
-        if (current !== 37 || maIdx >= MA_BASE_MSGS.length) { clearInterval(maTimer); return; }
+        if (current !== 35 || maIdx >= MA_BASE_MSGS.length) { clearInterval(maTimer); return; }
         maStep();
       }, 950);
     }
@@ -4457,7 +4669,7 @@
     function krAutoPlay() {
       clearInterval(krTimer); krCur = 0; krRender();
       krTimer = setInterval(() => {
-        if (current !== 40) { clearInterval(krTimer); return; }
+        if (current !== 38) { clearInterval(krTimer); return; }
         krCur = (krCur + 1) % KR_LINES.length; krRender();
       }, 1050);
     }
@@ -4483,8 +4695,8 @@
     // --- SLIDE 27 (idx 26): 7-LAYER LADDER, QUIZ & REFERENCES (UPDATED JUMP INDICES) ---
     const S32_LAD = [
       { n: '01 真空电子管', go: 0 }, { n: '02 逻辑门与芯片', go: 1 }, { n: '03 分词器与词表', go: 2 },
-      { n: '04 3B1B 自注意力与堆叠', go: 14 }, { n: '05 训练与 Scaling Laws', go: 29 },
-      { n: '06 工具调用与自主智能体', go: 35 }, { n: '07 GPU 推理与 Triton 算子', go: 39 }
+      { n: '04 3B1B 自注意力与堆叠', go: 12 }, { n: '05 训练与 Scaling Laws', go: 27 },
+      { n: '06 工具调用与自主智能体', go: 33 }, { n: '07 GPU 推理与 Triton 算子', go: 37 }
     ];
     let s32Lit = -1;
     function renderS32Ladder() {
